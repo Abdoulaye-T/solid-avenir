@@ -1,0 +1,390 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Technology & Transparency - Solid'Avenir{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <!-- Header Section -->
+    <div class="row mb-5">
+        <div class="col-lg-12 text-center">
+            <h1 class="display-4 fw-bold section-title">Our Technology: Guaranteed Transparency</h1>
+            <p class="lead">At Solid'Avenir, we leverage cutting-edge distributed ledger technology to ensure every contribution is utilized precisely as intended, with complete auditability.</p>
+        </div>
+    </div>
+
+    <!-- Technology Analogy -->
+    <div class="row mb-5 bg-light rounded">
+        <div class="col-lg-12">
+            <h2 class="mb-4 section-title">A Public, Immutable Ledger System</h2>
+            <div class="row">
+                <div class="col-md-6">
+                    <p>Our infrastructure operates as a <strong>distributed public registry</strong> where each transaction is:</p>
+                    <ul>
+                        <li><strong>Publicly visible</strong> - Transparent like a glass display case</li>
+                        <li><strong>Cryptographically immutable</strong> - Permanent like indelible ink</li>
+                        <li><strong>Independently verifiable</strong> - Auditable like numbered receipts</li>
+                    </ul>
+                    <p>Unlike traditional centralized systems where data control resides with a single entity, our solution enables <strong>independent verification</strong> without requiring blind trust in intermediaries.</p>
+                </div>
+                <div class="col-md-6 text-center">
+                    <img src="{% static 'images/about/savoir.webp' %}" alt="Transparency technology illustration" class="img-fluid rounded" style="max-height: 250px;">
+                    <p class="mt-2 fst-italic">Every action is permanently recorded and cryptographically verifiable</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Technical Concepts Explained -->
+    <div class="row mb-5">
+        <div class="col-lg-12">
+            <h2 class="mb-4 section-title">Technical Concepts Simplified</h2>
+            
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-body text-center p-4">
+                            <i class="bi bi-globe display-4 text-primary mb-3"></i>
+                            <h3 class="h5">Web3 Infrastructure</h3>
+                            <p class="card-text">The next-generation internet paradigm where <strong>users maintain data sovereignty</strong> rather than centralized corporations. Transitioning from single-entity accounting to distributed verification.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-body text-center p-4">
+                            <i class="bi bi-diagram-3 display-4 text-primary mb-3"></i>
+                            <h3 class="h5">Distributed Consensus</h3>
+                            <p class="card-text">Instead of centralized data storage (vulnerable to single points of failure), information is <strong>replicated and validated across multiple independent nodes</strong> globally, ensuring data integrity through cryptographic consensus.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-body text-center p-4">
+                            <i class="bi bi-shield-check display-4 text-primary mb-3"></i>
+                            <h3 class="h5">Hedera Hashgraph</h3>
+                            <p class="card-text">Our underlying distributed ledger technology that delivers <strong>enterprise-grade performance, security, and sustainability</strong>. More efficient and environmentally conscious than traditional proof-of-work blockchains.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Operational Workflow -->
+    <div class="row mb-5">
+        <div class="col-lg-12">
+            <h2 class="mb-4 section-title">Operational Workflow</h2>
+            
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="d-flex mb-4">
+                        <div class="flex-shrink-0">
+                            <span class="display-6 text-primary fw-bold">1</span>
+                        </div>
+                        <div class="flex-grow-1 ms-4">
+                            <h5>Contribution Initiation</h5>
+                            <p>Your financial contribution is instantly recorded on the distributed ledger with a unique cryptographic identifier.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex mb-4">
+                        <div class="flex-shrink-0">
+                            <span class="display-6 text-primary fw-bold">2</span>
+                        </div>
+                        <div class="flex-grow-1 ms-4">
+                            <h5>Fund Utilization Tracking</h5>
+                            <p>Each project expenditure is documented with supporting evidence (invoices, progress photos) and immutably linked to your original contribution.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex mb-4">
+                        <div class="flex-shrink-0">
+                            <span class="display-6 text-primary fw-bold">3</span>
+                        </div>
+                        <div class="flex-grow-1 ms-4">
+                            <h5>Real-time Audit Trail</h5>
+                            <p>Access comprehensive visibility into fund allocation with cryptographic proof of proper utilization at any time.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6 d-flex align-items-center justify-content-center">
+                    <img src="{% static 'images/about/don.webp' %}" 
+                         alt="Transparency workflow process" 
+                         class="img-fluid rounded shadow" 
+                         style="max-height: 350px;">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Benefits -->
+    <div class="row mb-5 bg-light p-5 rounded">
+        <div class="col-lg-12 text-center mb-4">
+            <h2 class="section-title">User Benefits</h2>
+        </div>
+        
+        <div class="col-md-4 mb-4 text-center">
+            <div class="trust-badge">
+                <i class="bi bi-eye display-4 text-primary mb-3"></i>
+                <h4>Complete Transparency</h4>
+                <p>Eliminate uncertainty about fund utilization with documented, verifiable expenditure tracking.</p>
+            </div>
+        </div>
+        
+        <div class="col-md-4 mb-4 text-center">
+            <div class="trust-badge">
+                <i class="bi bi-shield-check display-4 text-primary mb-3"></i>
+                <h4>Enhanced Security</h4>
+                <p>Cryptographically secured records distributed globally, protected against tampering and unauthorized modifications.</p>
+            </div>
+        </div>
+        
+        <div class="col-md-4 mb-4 text-center">
+            <div class="trust-badge">
+                <i class="bi bi-speedometer2 display-4 text-primary mb-3"></i>
+                <h4>Operational Efficiency</h4>
+                <p>High-throughput transactions with minimal fees, maximizing the proportion of funds reaching intended beneficiaries.</p>
+            </div>
+        </div>
+        
+        <div class="col-md-4 mb-4 text-center">
+            <div class="trust-badge">
+                <i class="bi bi-tree display-4 text-primary mb-3"></i>
+                <h4>Environmental Sustainability</h4>
+                <p>Energy-efficient consensus mechanism with significantly lower carbon footprint than traditional alternatives.</p>
+            </div>
+        </div>
+        
+        <div class="col-md-4 mb-4 text-center">
+            <div class="trust-badge">
+                <i class="bi bi-people display-4 text-primary mb-3"></i>
+                <h4>Decentralized Governance</h4>
+                <p>Reduced reliance on centralized intermediaries through distributed verification capabilities.</p>
+            </div>
+        </div>
+        
+        <div class="col-md-4 mb-4 text-center">
+            <div class="trust-badge">
+                <i class="bi bi-globe2 display-4 text-primary mb-3"></i>
+                <h4>Global Accessibility</h4>
+                <p>Worldwide participation enabled through borderless verification and real-time project monitoring.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- FAQ Section -->
+    <div class="row mb-5">
+        <div class="col-lg-12">
+            <h2 class="mb-4 section-title">Frequently Asked Questions</h2>
+            
+            <div class="accordion" id="faqAccordion">
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="headingOne">
+                        <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
+                            Is technical knowledge required to use Solid'Avenir?
+                        </button>
+                    </h2>
+                    <div id="collapseOne" class="accordion-collapse collapse show" aria-labelledby="headingOne" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body">
+                            <strong>No technical expertise is necessary.</strong> Our platform features an intuitive user interface that abstracts underlying complexity. The advanced distributed ledger technology operates transparently in the background to deliver trust and verification without user intervention.
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="headingTwo">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
+                            How can I verify fund allocation concretely?
+                        </button>
+                    </h2>
+                    <div id="collapseTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body">
+                            Each contribution receives a <strong>unique cryptographic identifier</strong> enabling precise tracking of fund utilization. You can access verifiable evidence including invoices, progress documentation, and implementation photos directly through your contributor dashboard.
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="headingThree">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree" aria-expanded="false" aria-controls="collapseThree">
+                            Does this technology increase operational costs?
+                        </button>
+                    </h2>
+                    <div id="collapseThree" class="accordion-collapse collapse" aria-labelledby="headingThree" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body">
+                            <strong>Transaction costs are significantly reduced.</strong> Hedera Hashgraph's efficient consensus mechanism enables substantially lower fees compared to traditional financial systems and legacy blockchain solutions. This optimization ensures maximum fund allocation to project implementation rather than administrative overhead.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="headingFour">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFour" aria-expanded="false" aria-controls="collapseFour">
+                            How does Hedera compare to traditional blockchains?
+                        </button>
+                    </h2>
+                    <div id="collapseFour" class="accordion-collapse collapse" aria-labelledby="headingFour" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body">
+                            Hedera Hashgraph utilizes a <strong>hashgraph consensus algorithm</strong> that provides higher throughput (10,000+ transactions per second), lower latency (3-5 second finality), and minimal energy consumption compared to proof-of-work blockchains. This enterprise-grade solution is governed by a diverse council of leading global organizations.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="headingFive">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFive" aria-expanded="false" aria-controls="collapseFive">
+                            What happens if the platform experiences technical issues?
+                        </button>
+                    </h2>
+                    <div id="collapseFive" class="accordion-collapse collapse" aria-labelledby="headingFive" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body">
+                            The <strong>distributed nature of the ledger</strong> ensures data persistence and availability even during localized service interruptions. Transaction records remain permanently accessible through Hedera's public network, and our architecture includes redundant backup systems to maintain service continuity.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Technical Specifications -->
+    <div class="row mb-5">
+        <div class="col-lg-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="card-title mb-0">Technical Specifications</h3>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5>Platform Architecture</h5>
+                            <ul>
+                                <li><strong>Consensus Mechanism:</strong> Hedera Hashgraph (aBFT)</li>
+                                <li><strong>Transaction Speed:</strong> 10,000+ TPS</li>
+                                <li><strong>Finality Time:</strong> 3-5 seconds</li>
+                                <li><strong>Transaction Cost:</strong> ~$0.0001 USD</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h5>Security Features</h5>
+                            <ul>
+                                <li><strong>Cryptographic Hashing:</strong> SHA-384</li>
+                                <li><strong>Digital Signatures:</strong> Ed25519</li>
+                                <li><strong>Network Nodes:</strong> Globally distributed</li>
+                                <li><strong>Data Redundancy:</strong> Multi-region replication</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Call to Action -->
+    <div class="row mb-5">
+        <div class="col-lg-12 text-center bg-primary p-5 rounded text-white">
+            <h2 class="mb-3">Ready to Contribute with Verified Impact?</h2>
+            <p class="lead mb-4">Join our global community of contributors leveraging transparent technology for measurable social impact.</p>
+            <a href="{% url 'liste_projets' %}" class="btn btn-light btn-lg me-3">Explore Verified Projects</a>
+            <a href="{% url 'inscription' %}" class="btn btn-outline-light btn-lg">Create Contributor Account</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .section-title {
+        color: var(--bs-primary);
+        margin-bottom: 1.5rem;
+    }
+    
+    .trust-badge {
+        padding: 1.5rem;
+        transition: transform 0.3s ease;
+    }
+    
+    .trust-badge:hover {
+        transform: translateY(-5px);
+    }
+    
+    .card {
+        border: none;
+        box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+        transition: box-shadow 0.3s ease;
+    }
+    
+    .card:hover {
+        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+    }
+    
+    .accordion-button:not(.collapsed) {
+        background-color: var(--bs-primary);
+        color: white;
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Smooth scrolling for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+
+        // Animation for statistics counters
+        const animateCounters = () => {
+            const counters = document.querySelectorAll('.counter');
+            counters.forEach(counter => {
+                const target = +counter.getAttribute('data-target');
+                const increment = target / 100;
+                let current = 0;
+
+                const updateCounter = () => {
+                    if (current < target) {
+                        current += increment;
+                        counter.innerText = Math.ceil(current);
+                        setTimeout(updateCounter, 20);
+                    } else {
+                        counter.innerText = target;
+                    }
+                };
+
+                updateCounter();
+            });
+        };
+
+        // Intersection Observer for animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('animate-in');
+                    if (entry.target.classList.contains('counter-container')) {
+                        animateCounters();
+                    }
+                }
+            });
+        }, observerOptions);
+
+        // Observe elements for animation
+        document.querySelectorAll('.card, .trust-badge, .accordion-item').forEach(el => {
+            observer.observe(el);
+        });
+    });
+</script>
+{% endblock %}

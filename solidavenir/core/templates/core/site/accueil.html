@@ -1,0 +1,347 @@
+{% extends 'base.html' %} 
+{% load static %}
+
+{% block title %}Solid'Avenir - Transparent and Secure Crowdfunding Platform{% endblock %}
+
+
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/home.css' %}"> 
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6 hero-content">
+                <!-- Badges de confiance -->
+                <div class="hero-badges">
+                    <span class="hero-badge">
+                        <i class="bi bi-shield-check"></i> Blockchain Secured
+                    </span>
+                    <span class="hero-badge">
+                        <i class="bi bi-graph-up"></i> Transparent Tracking
+                    </span>
+                    <span class="hero-badge">
+                        <i class="bi bi-phone"></i> Mobile Money Ready
+                    </span>
+                </div>
+
+                <!-- Titre principal -->
+                <h1 class="hero-title">
+                    Reinventing Trust in<br>
+                    <span style="background: linear-gradient(135deg, var(--primary-orange) 0%, #e65100 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">
+                        Crowdfunding
+                    </span>
+                </h1>
+                
+                <!-- Sous-titre -->
+                <p class="hero-subtitle">
+                    Solid'Avenir leverages Hedera Hashgraph technology to guarantee total transparency, 
+                    tracking every contribution from donor to field implementation. We ensure genuine, 
+                    verifiable impact for communities and entrepreneurs across Mali.
+                </p>
+                
+                <!-- Call-to-Action -->
+                <div class="hero-cta">
+                    <a href="{% url 'liste_projets' %}" class="btn-hero-primary">
+                        <i class="bi bi-rocket-takeoff"></i>
+                        Discover Projects
+                    </a>
+                    <a href="{% url 'creer_projet' %}" class="btn-hero-secondary">
+                        <i class="bi bi-lightbulb"></i>
+                        Launch Your Project
+                    </a>
+                </div>
+
+
+            </div>
+            
+            <div class="col-lg-6 hero-image-container">
+                <div class="hero-image-wrapper">
+                    <img src="{% static 'images/home/hero_section.webp' %}" alt="Solid'Avenir Platform - Transparent Crowdfunding" class="hero-image">
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- Section Comment nous garantissons -->
+<section class="content-section">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6 fade-in">
+                <div class="tech-image-container">
+                    <img src="{% static 'images/home/femme_desktop.webp' %}" alt="Confident woman at desk" class="tech-image">
+                </div>
+            </div>
+            <div class="col-lg-6 fade-in">
+                <h2 class="section-title">How We Ensure Impact</h2>
+                
+                <div class="advantage-item">
+                    <h5><i class="bi bi-shield-check advantage-icon"></i> On-the-Ground Validation</h5>
+                    <p>Our team validates and documents each step on-site, transforming your contribution into tangible, verifiable proof that your donation made a difference.</p>
+                </div>
+                
+                <div class="advantage-item">
+                    <h5><i class="bi bi-lock advantage-icon"></i> Immutable Records</h5>
+                    <p>Every transaction is recorded on Hedera's immutable public ledger, providing donors with full transparency and permanent auditability laying the foundation for unshakable trust.</p>
+                </div>
+                
+                <div class="advantage-item">
+                    <h5><i class="bi bi-graph-up advantage-icon"></i> Real Impact Tracking</h5>
+                    <p>From vital local initiatives to ambitious entrepreneurs, we make funding traceable and effective rebuilding trust and unlocking the potential of crowdfunding for social and economic growth.</p>
+                </div>
+                
+                <div class="text-center mt-4">
+                    <a href="{% url 'transparence' %}" class="btn btn-primary btn-lg">
+                        <i class="bi bi-shield-check me-2"></i>Explore Our Transparency
+                    </a>
+                    <!-- Ligne ajoutée vers la documentation Politique du projet -->
+                    <a href="{% url 'project_policy' %}" class="btn btn-outline-primary btn-lg ms-2">
+                        <i class="bi bi-file-text me-2"></i>Project Policy
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Section projets populaires -->
+<section class="content-section">
+    <div class="container">
+        <h2 class="section-title text-center mb-4 fade-in">Verified Ongoing Projects</h2>
+        
+        <div class="row">
+            {% for projet in projets_populaires %}
+            <div class="col-md-4 mb-4 fade-in">
+                <div class="card project-card">
+                    <span class="category-badge">Verified Project</span>
+                    <div class="project-image-container">
+                        {% if projet.cover_image %}
+                        <img src="{{ projet.cover_image.url }}" class="project-image" alt="{{ projet.titre }}">
+                        {% else %}
+                        <!-- Image par défaut avec illustration et couleur de fond -->
+                        <div class="d-flex align-items-center justify-content-center h-100" style="background: var(--gradient-blue);">
+                            <div class="text-center text-white p-3">
+                                <i class="bi bi-image display-4 opacity-75 mb-2"></i>
+                                <p class="small mb-0">Image not available</p>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="card-body">
+                        <h5 class="card-title">{{ projet.titre }}</h5>
+                        <p class="card-text">{{ projet.description_courte|truncatewords:50|safe }}</p>
+                        <div class="progress mb-3">
+                            <div class="progress-bar progress-bar-custom" 
+                                 role="progressbar" 
+                                 style="width: {{ projet.pourcentage_financement|default:0 }}%;"
+                                 aria-valuenow="{{ projet.pourcentage_financement|default:0 }}" 
+                                 aria-valuemin="0" 
+                                 aria-valuemax="100">
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between text-muted small mb-3">
+                            <span>{{ projet.pourcentage_financement|default:0 }}% reached</span>
+                            <span>✅ Audited Project</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <strong>{{ projet.total_collecte|default:0|floatformat:0 }} FCFA / {{ projet.montant_demande|floatformat:0 }} FCFA</strong>
+                            <a href="{% url 'detail_projet' projet.audit_uuid %}" class="btn btn-primary btn-sm">Contribute</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center fade-in">
+                <p>No active projects at the moment.</p>
+                <a href="{% url 'creer_projet' %}" class="btn btn-primary">Be the first to propose a project</a>
+            </div>
+            {% endfor %}
+        </div>
+        
+        {% if projets_populaires %}
+        <div class="text-center mt-4 fade-in">
+            <a href="{% url 'liste_projets' %}" class="btn btn-outline-primary">See all verified projects</a>
+            <a href="{% url 'transparence' %}" class="btn btn-info ms-2">Check transactions</a>
+            <!-- Ligne ajoutée vers la documentation Politique du projet -->
+            <a href="{% url 'project_policy' %}" class="btn btn-outline-info ms-2">
+                <i class="bi bi-file-text me-1"></i>Project Policy
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Section valeurs -->
+<section class="highlight-box">
+    <div class="container text-center">
+        <h2 class="mb-4">Transparency for Trust. Impact for All.</h2>
+        <p class="lead mb-4">We're rebuilding trust in crowdfunding by making every transaction visible, verifiable, and valuable to communities across West Africa.</p>
+        <div class="d-flex flex-wrap justify-content-center gap-3">
+            <span class="badge bg-light text-dark p-2">Blockchain Verified</span>
+            <span class="badge bg-light text-dark p-2">Mobile Money Integrated</span>
+            <span class="badge bg-light text-dark p-2">Local Impact Focused</span>
+            <span class="badge bg-light text-dark p-2">Hedera Powered</span>
+        </div>
+    </div>
+</section>
+
+<!-- Section Pourquoi nous choisir -->
+<section class="content-section">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8 mx-auto text-center mb-5 fade-in">
+                <h2 class="section-title">Why Solid'Avenir?</h2>
+                <p class="lead">Solid'Avenir positions itself as the first mover, offering a trusted, tech-driven solution adapted to the local context.</p>
+                
+            </div>
+        </div>
+        
+        <div class="why-us-section fade-in">
+            <div class="row">
+                <div class="col-lg-6">
+                    <h3 class="mb-4">The Gap We Fill</h3>
+                    
+                   <div class="competitor-comparison">
+    <h5 class="mb-3">Current Limitations in West Africa:</h5>
+    
+    <div class="comparison-item">
+        <h6><i class="bi bi-x-circle advantage-icon"></i> Payment Systems</h6>
+        <p class="small mb-0">Low banking penetration; Mobile Money dominates - international platforms don't support local payment methods</p>
+    </div>
+    
+    <div class="comparison-item">
+        <h6><i class="bi bi-x-circle advantage-icon"></i> Trust & Transparency</h6>
+        <p class="small mb-0">Initial mistrust; cash-based culture; strong need for visible proof of impact</p>
+    </div>
+    
+    <div class="comparison-item">
+        <h6><i class="bi bi-x-circle advantage-icon"></i> Impact Verification</h6>
+        <p class="small mb-0">Strong demand for tangible, visible results - not just text updates</p>
+    </div>
+    
+    <div class="comparison-item">
+        <h6><i class="bi bi-x-circle advantage-icon"></i> Economic Model</h6>
+        <p class="small mb-0">International fees too expensive for African purchasing power</p>
+    </div>
+</div>
+                </div>
+                
+                
+                    <div class="col-lg-6">
+                    <h3 class="mb-4">Our Unique Advantages</h3>
+                    
+                    <div class="advantage-item">
+                        <h5><i class="bi bi-phone advantage-icon"></i> Mobile-First & Local Payments</h5>
+                        <p>Native Mobile Money integration, designed for African connectivity and payment habits.</p>
+                    </div>
+                    
+                    <div class="advantage-item">
+                        <h5><i class="bi bi-shield-check advantage-icon"></i> Blockchain Transparency</h5>
+                        <p>Every transaction immutably recorded on Hedera, with field audits and dual reporting.</p>
+                    </div>
+                    
+                    <div class="advantage-item">
+                        <h5><i class="bi bi-cash-coin advantage-icon"></i> Fair & Adaptive Pricing</h5>
+                        <p>Lower fees tailored to local purchasing power (2-5% social, 5-10% entrepreneurial projects).</p>
+                    </div>
+                    
+                    <div class="advantage-item">
+                        <h5><i class="bi bi-translate advantage-icon"></i> Culturally Adapted</h5>
+                        <p>Built with local communities, respecting languages, customs and regulatory requirements.</p>
+                    </div>
+
+                    <!-- Ligne ajoutée vers la documentation Politique du projet -->
+                    <div class="text-center mt-4">
+                        <a href="{% url 'project_policy' %}" class="btn btn-primary">
+                            <i class="bi bi-file-text me-2"></i>Learn About Our Governance
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Scripts spécifiques à la page d'accueil
+    document.addEventListener('DOMContentLoaded', function() {
+        // Animation des statistiques
+        const counters = document.querySelectorAll('.stats-number');
+        const speed = 200;
+        
+        counters.forEach(counter => {
+            const target = counter.getAttribute('data-target');
+            if (target) {
+                const animate = () => {
+                    const value = +counter.innerText;
+                    const data = +target;
+                    const time = value / speed;
+                    
+                    if(value < data) {
+                        counter.innerText = Math.ceil(value + time);
+                        setTimeout(animate, 1);
+                    } else {
+                        counter.innerText = data;
+                    }
+                }
+                
+                counter.innerText = '0';
+                animate();
+            }
+        });
+        
+        // Animation au défilement
+        const fadeElements = document.querySelectorAll('.fade-in');
+        
+        const fadeInOnScroll = () => {
+            fadeElements.forEach(element => {
+                const elementTop = element.getBoundingClientRect().top;
+                const elementVisible = 150;
+                
+                if (elementTop < window.innerHeight - elementVisible) {
+                    element.classList.add('visible');
+                }
+            });
+        };
+        
+        // Vérifier au chargement
+        fadeInOnScroll();
+        
+        // Vérifier au défilement
+        window.addEventListener('scroll', fadeInOnScroll);
+        
+        // Animation des barres de progression
+        const progressBars = document.querySelectorAll('.progress-bar-custom');
+        
+        const animateProgressBars = () => {
+            progressBars.forEach(bar => {
+                const width = bar.style.width;
+                bar.style.width = '0%';
+                
+                setTimeout(() => {
+                    bar.style.width = width;
+                }, 300);
+            });
+        };
+        
+        // Observer pour animer les barres de progression lorsqu'elles sont visibles
+        const progressObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    animateProgressBars();
+                    progressObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.5 });
+        
+        progressBars.forEach(bar => {
+            progressObserver.observe(bar);
+        });
+    });
+</script>
+{% endblock %}

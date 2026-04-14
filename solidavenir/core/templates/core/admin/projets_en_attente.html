@@ -1,0 +1,48 @@
+{% extends 'base_admin.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Projects Pending Validation</h2>
+    
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Project Name</th>
+                    <th>Project Owner</th>
+                    <th>Submission Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for projet in liste_projet_admin %}
+                <tr>
+                    <td>{{ projet.titre }}</td>
+                    <td>{{ projet.porteur.get_full_name }}</td>
+                    <td>{{ projet.date_creation|date:"m/d/Y H:i" }}</td>
+                    <td>
+                        <span class="badge bg-warning">Pending</span>
+                    </td>
+                    <td>
+                        <a href="{% url 'detail_projet' projet.audit_uuid %}" class="btn btn-sm btn-info">
+                            View
+                        </a>
+                        <a href="{% url 'valider_projet' projet.audit_uuid %}" class="btn btn-sm btn-success">
+                            Validate
+                        </a>
+                        <a href="#" class="btn btn-sm btn-danger">
+                            Reject
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center">No projects pending validation</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,267 @@
+{% extends 'base_admin.html' %}
+{% load static humanize %}
+
+{% block title %}Associations Management - Admin{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <h1 class="h2 mb-0">
+                    <i class="bi bi-people-fill text-primary"></i> Associations Management
+                </h1>
+                <a href="{% url 'tableau_de_bord' %}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left"></i> Back to Dashboard
+                </a>
+            </div>
+            <p class="text-muted">Manage all associations on the platform</p>
+        </div>
+    </div>
+
+    <!-- Filters and statistics -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <form method="GET" class="row g-3">
+                                <div class="col-md-4">
+                                    <select class="form-select" name="statut" onchange="this.form.submit()">
+                                        <option value="">All statuses</option>
+                                        <option value="validees" {% if request.GET.statut == 'validees' %}selected{% endif %}>Validated</option>
+                                        <option value="attente" {% if request.GET.statut == 'attente' %}selected{% endif %}>Pending</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <select class="form-select" name="domaine" onchange="this.form.submit()">
+                                        <option value="">All domains</option>
+                                        {% for value, label in domaines %}
+                                        <option value="{{ value }}" {% if request.GET.domaine == value %}selected{% endif %}>
+                                            {{ label }}
+                                        </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="input-group">
+                                        <input type="text" name="recherche" class="form-control" 
+                                               placeholder="Search..." value="{{ request.GET.recherche|default:'' }}">
+                                        <button type="submit" class="btn btn-primary">
+                                            <i class="bi bi-search"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="d-flex justify-content-around text-center">
+                                <div>
+                                    <h5 class="mb-0 text-primary">{{ associations.paginator.count }}</h5>
+                                    <small class="text-muted">Total</small>
+                                </div>
+                                <div>
+                                    <h5 class="mb-0 text-success">{{ associations_validees }}</h5>
+                                    <small class="text-muted">Validated</small>
+                                </div>
+                                <div>
+                                    <h5 class="mb-0 text-warning">{{ associations_attente }}</h5>
+                                    <small class="text-muted">Pending</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Associations table -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Associations List</h5>
+                </div>
+                <div class="card-body p-0">
+                    {% if associations %}
+                    <div class="table-responsive">
+                        <table class="table table-hover table-striped mb-0">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Contact</th>
+                                    <th>Domain</th>
+                                    <th>City</th>
+                                    <th>Status</th>
+                                    <th>Creation Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for association in associations %}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            {% if association.logo %}
+                                            <img src="{{ association.logo.url }}" 
+                                                 class="rounded-circle me-2" 
+                                                 alt="{{ association.nom }}"
+                                                 style="width: 40px; height: 40px; object-fit: cover;">
+                                            {% else %}
+                                            <div class="rounded-circle bg-secondary me-2 d-flex align-items-center justify-content-center"
+                                                 style="width: 40px; height: 40px;">
+                                                <i class="bi bi-people text-white"></i>
+                                            </div>
+                                            {% endif %}
+                                            <div>
+                                                <strong>{{ association.nom }}</strong>
+                                                {% if association.featured %}
+                                                <span class="badge bg-warning text-dark ms-1" title="Featured">
+                                                    <i class="bi bi-star-fill"></i>
+                                                </span>
+                                                {% endif %}
+                                                <br>
+                                                <small class="text-muted">{{ association.slogan|default:""|truncatewords:5 }}</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <small>
+                                            {{ association.user.email }}<br>
+                                            {{ association.telephone|default:"-" }}
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-info">
+                                            {{ association.get_domaine_principal_display }}
+                                        </span>
+                                    </td>
+                                    <td>{{ association.ville }}</td>
+                                    <td>
+                                        {% if association.valide %}
+                                        <span class="badge bg-success">Validated</span>
+                                        {% else %}
+                                        <span class="badge bg-warning text-dark">Pending</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <small>{{ association.date_creation_profile|date:"d/m/Y" }}</small>
+                                    </td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            {% if association.valide %}
+  <a href="{% url 'detail_association' association.slug %}" 
+     target="_blank" class="btn btn-info" title="Voir">
+     <i class="bi bi-eye"></i>
+  </a>
+{% else %}
+  <a href="{% url 'preview_association_admin' association.id %}" 
+     target="_blank" class="btn btn-warning" title="Prévisualiser">
+     <i class="bi bi-eye"></i>
+  </a>
+{% endif %}
+                                            {% if not association.valide %}
+                                            <a href="{% url 'valider_association' association.id %}" 
+                                               class="btn btn-success" title="Validate">
+                                                <i class="bi bi-check-lg"></i>
+                                            </a>
+                                            <a href="{% url 'rejeter_association' association.id %}" 
+                                               class="btn btn-danger" title="Reject">
+                                                <i class="bi bi-x-lg"></i>
+                                            </a>
+                                            {% else %}
+                                            <a href="#" class="btn btn-outline-secondary" title="Already validated">
+                                                <i class="bi bi-check2-all"></i>
+                                            </a>
+                                            {% endif %}
+                                            <a href="{% url 'admin:core_association_change' association.id %}" 
+                                               class="btn btn-primary" title="Edit">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="bi bi-people display-1 text-muted"></i>
+                        <h4 class="text-muted mt-3">No associations found</h4>
+                        <p class="text-muted">No associations match your search criteria.</p>
+                        <a href="{% url 'liste_associations_admin' %}" class="btn btn-primary">
+                            Reset filters
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <!-- Pagination -->
+                {% if associations.has_other_pages %}
+                <div class="card-footer">
+                    <nav aria-label="Page navigation">
+                        <ul class="pagination justify-content-center mb-0">
+                            {% if associations.has_previous %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page=1{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">First</a>
+                                </li>
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ associations.previous_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">Previous</a>
+                                </li>
+                            {% endif %}
+
+                            {% for num in associations.paginator.page_range %}
+                                {% if associations.number == num %}
+                                    <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                                {% elif num > associations.number|add:'-3' and num < associations.number|add:'3' %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ num }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">{{ num }}</a>
+                                    </li>
+                                {% endif %}
+                            {% endfor %}
+
+                            {% if associations.has_next %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ associations.next_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">Next</a>
+                                </li>
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ associations.paginator.num_pages }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">Last</a>
+                                </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Bulk actions -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h6 class="mb-0">Bulk Actions</h6>
+                </div>
+                <div class="card-body">
+                    <div class="btn-group">
+                        <a href="{% url 'admin:core_association_add' %}" class="btn btn-success">
+                            <i class="bi bi-plus-circle"></i> Add an association
+                        </a>
+                        <a href="{% url 'admin:core_association_changelist' %}" class="btn btn-primary">
+                            <i class="bi bi-gear"></i> Full Administration
+                        </a>
+                        <a href="{% url 'liste_associations' %}" class="btn btn-info" target="_blank">
+                            <i class="bi bi-eye"></i> View Public Page
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

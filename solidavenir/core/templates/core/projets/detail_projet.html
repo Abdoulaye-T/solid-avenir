@@ -1,0 +1,1026 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load static humanize %}
+{% block title %}{{ projet.titre }} - Crowdfunding Platform{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+    <!-- Status Alerts -->
+    {% if is_preview %}
+    <div class="alert alert-warning alert-dismissible fade show" role="alert">
+        <strong>Preview Mode</strong> - This project is not yet published. Only you can view it.
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    {% endif %}
+
+    {% if projet.statut == 'brouillon' %}
+    <div class="alert alert-info alert-dismissible fade show" role="alert">
+        <strong>Draft Project</strong> - Your project is currently being prepared.
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    {% elif projet.statut == 'en_attente' %}
+    <div class="alert alert-info alert-dismissible fade show" role="alert">
+        <strong>Pending Validation</strong> - Your project is under review by our team.
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    {% endif %}
+
+    <!-- Action Buttons -->
+    {% if user.is_porteur_projet or user.is_association %}
+    <div class="mb-4">
+        <div class="btn-group">
+
+
+            
+            {% if can_edit %}
+                        <a href="{% url 'mes_projets' %}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-2"></i>Back
+            </a>
+            <a href="{% url 'modifier_projet' projet.audit_uuid %}" class="btn btn-primary">
+                <i class="fas fa-edit me-2"></i>Edit
+            </a>
+<a href="{% url 'ajouter_images_projet' projet.audit_uuid %}" class="btn btn-outline-primary">
+    <i class="fas fa-images"></i> Add  Images
+</a>
+            {% endif %}
+            
+            {% if projet.statut in 'brouillon rejete' %}
+            <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deleteModal">
+                <i class="fas fa-trash me-2"></i>Delete
+            </button>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Hero Section with Cover Image -->
+    <div class="card mb-4 shadow-lg overflow-hidden">
+        {% if projet.cover_image %}
+        <div class="hero-image-container" style="height: 400px; overflow: hidden;">
+            <img src="{{ projet.cover_image.url }}" class="w-100 h-100" alt="{{ projet.titre }}" style="object-fit: cover;">
+        </div>
+        {% else %}
+        <div class="default-cover-image d-flex align-items-center justify-content-center bg-light" style="height: 300px;">
+            <i class="bi bi-image display-1 text-muted"></i>
+        </div>
+        {% endif %}
+        
+        <div class="card-body position-relative" style="margin-top: -80px; z-index: 2;">
+            <div class="bg-white rounded-3 p-4 shadow-sm">
+                <h1 class="card-title mb-2 display-5 fw-bold">{{ projet.titre }}</h1>
+                <p class="text-muted mb-3 lead">
+                    {% if projet.est_associe_a_une_association %}
+                        Managed by association <strong>{{ projet.association.nom }}</strong>
+                    {% else %}
+                        Managed by {{ projet.porteur.get_full_name|default:projet.porteur.username }}
+                    {% endif %}
+                </p>
+
+                <!-- Dual Progress Bars -->
+                <div class="mb-4">
+                    <!-- Overall Funding -->
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span><strong>Funding Goal</strong></span>
+                            <strong class="text-success">{{ projet.pourcentage_financement }}%</strong>
+                        </div>
+                        <div class="progress" style="height: 20px;">
+                            <div class="progress-bar bg-success" 
+                                 style="width: {{ projet.pourcentage_financement }}%">
+                                {{ projet.montant_engage|intcomma }}/{{ projet.montant_demande|intcomma }} HBAR
+                                
+                            </div>
+                        </div>
+                        <small class="text-muted d-block mt-1">
+                            {{ conversions.montant_engage_fcfa|intcomma }} FCFA / {{ conversions.montant_demande_fcfa|intcomma }} FCFA </br>
+                             Commission: {{ projet.taux_commission }} ({{ projet.montant_commission_total|intcomma }} HBAR retained)
+                        </small>
+                    </div>
+                    
+                   
+                </div>
+                
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="badge bg-{% if projet.statut == 'actif' %}success{% else %}secondary{% endif %} fs-6">
+                        {{ projet.get_statut_display }}
+                    </span>
+                    {% if projet.statut == 'actif' %}
+                    <span class="fs-5"><i class="fas fa-clock me-1"></i>{{ projet.jours_restants }} days remaining</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Main Content -->
+        <div class="col-lg-8">
+            <!-- Project Gallery -->
+            {% if projet.gallerie_images %}
+            <div class="card mb-4 shadow-sm">
+                <div class="card-header bg-light">
+                    <h3 class="mb-0"><i class="bi bi-images me-2"></i>Project Gallery</h3>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        {% for image_info in projet.gallerie_images %}
+                        <div class="col-md-4">
+                            <div class="gallery-item position-relative">
+                                <img src="{{ image_info.image.url }}" 
+                                     class="img-fluid rounded shadow-sm" 
+                                     alt="{{ image_info.legende|default:'Project image' }}"
+                                     style="height: 200px; width: 100%; object-fit: cover; cursor: pointer;"
+                                     data-bs-toggle="modal" 
+                                     data-bs-target="#galleryModal"
+                                     data-bs-image="{{ image_info.image.url }}"
+                                     data-bs-caption="{{ image_info.legende|default:'' }}">
+                                {% if image_info.legende %}
+                                <div class="image-caption bg-dark bg-opacity-75 text-white p-2 rounded-bottom">
+                                    <small>{{ image_info.legende|truncatewords:5 }}</small>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Project Description -->
+            <div class="card mb-4 shadow-sm">
+                <div class="card-header bg-light">
+                    <h3 class="mb-0"><i class="bi bi-info-circle me-2"></i>Project Story</h3>
+                </div>
+                <div class="card-body">
+                    <div class="projet-description">
+                        {{ projet.description|safe|linebreaks }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contributor Rewards -->
+            {% if recompenses %}
+            <div class="card mb-4 shadow-sm">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="bi bi-gift me-2"></i>Contributor Rewards</h5>
+                </div>
+                <div class="card-body">
+                    <div class="recompenses-content">
+                        {{ recompenses|linebreaks }}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Distribution Milestones - VERSION SIMPLIFIÉE -->
+            {% if paliers %}
+            <div class="card mb-4 shadow-sm">
+                <div class="card-header bg-light">
+                    <h3 class="mb-0"><i class="fas fa-target me-2"></i>Funding Milestones</h3>
+                </div>
+                <div class="card-body p-0">
+                    <div class="milestones-container">
+                        {% for palier_info in paliers %}
+                        <div class="milestone-item {% if palier_info.distribue %}completed{% elif palier_info.statut_preuve == 'approuve' %}approved{% endif %}">
+                            <div class="milestone-header">
+                                <div class="milestone-icon">
+                                    {% if palier_info.distribue %}
+                                        <i class="fas fa-check-circle text-success"></i>
+                                    {% elif palier_info.statut_preuve == 'approuve' %}
+                                        <i class="fas fa-check-double text-info"></i>
+                                    {% else %}
+                                        <i class="fas fa-clock text-secondary"></i>
+                                    {% endif %}
+                                </div>
+                                <div class="milestone-content">
+                                    <div class="milestone-title">
+                                        <strong>{{ palier_info.palier.titre|default:"Milestone" }}</strong>
+                                        <span class="milestone-amount">{{ palier_info.palier.montant|intcomma }} HBAR</span>
+                                    </div>
+                                    <div class="milestone-status">
+                                        {% if palier_info.distribue %}
+                                            <span class="status-badge completed">Funds Sent</span>
+                                            {% if palier_info.palier.transaction_hash %}
+                                            <a href="https://hashscan.io/testnet/transaction/{{ palier_info.palier.transaction_hash }}" 
+                                               target="_blank" class="transaction-link" title="View transaction">
+                                                <i class="fas fa-external-link-alt"></i>
+                                            </a>
+                                            {% endif %}
+                                        {% elif palier_info.statut_preuve == 'approuve' %}
+                                            <span class="status-badge approved">Ready for Payment</span>
+                                        {% elif palier_info.statut_preuve == 'en_attente' %}
+                                            <span class="status-badge pending">Under Review</span>
+                                        {% else %}
+                                            <span class="status-badge waiting">Awaiting Proof</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                            {% if palier_info.palier.description %}
+                            <div class="milestone-description">
+                                <small class="text-muted">{{ palier_info.palier.description }}</small>
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- About Project Manager/Association - VERSION ACCORDÉON -->
+            <div class="card mb-4 shadow-sm">
+                <div class="card-header bg-light">
+                    <h3 class="mb-0">
+                        <i class="bi bi-person-badge me-2"></i>
+                        {% if projet.est_associe_a_une_association %}
+                            About the Association
+                        {% else %}
+                            About the Creator
+                        {% endif %}
+                    </h3>
+                </div>
+                <div class="card-body p-0">
+                    <div class="accordion" id="creatorAccordion">
+                        <!-- Basic Info Accordion Item -->
+                        <div class="accordion-item border-0">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#basicInfo">
+                                    <div class="d-flex align-items-center w-100">
+                                        {% if projet.est_associe_a_une_association %}
+                                            {% if projet.association.logo %}
+                                                <img src="{{ projet.association.logo.url }}" 
+                                                     alt="Logo of {{ projet.association.nom }}"
+                                                     class="rounded-circle me-3" 
+                                                     style="width: 50px; height: 50px; object-fit: cover;">
+                                            {% else %}
+                                                <div class="rounded-circle bg-secondary text-white d-inline-flex align-items-center justify-content-center me-3" 
+                                                     style="width: 50px; height: 50px; font-size: 1.2rem;">
+                                                    {{ projet.association.nom|first|upper }}
+                                                </div>
+                                            {% endif %}
+                                        {% else %}
+                                            {% if projet.porteur.photo_profil %}
+                                                <img src="{{ projet.porteur.photo_profil.url }}" 
+                                                     alt="Photo of {{ projet.porteur.get_full_name|default:projet.porteur.username }}"
+                                                     class="rounded-circle me-3" 
+                                                     style="width: 50px; height: 50px; object-fit: cover;">
+                                            {% else %}
+                                                <div class="rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center me-3" 
+                                                     style="width: 50px; height: 50px; font-size: 1.2rem;">
+                                                    {{ projet.porteur.get_full_name|default:projet.porteur.username|first|upper }}
+                                                </div>
+                                            {% endif %}
+                                        {% endif %}
+                                        <div class="text-start">
+                                            <strong class="d-block">
+                                                {% if projet.est_associe_a_une_association %}
+                                                    {{ projet.association.nom }}
+                                                {% else %}
+                                                    {{ projet.porteur.get_full_name|default:projet.porteur.username }}
+                                                {% endif %}
+                                            </strong>
+                                            <small class="text-muted">
+                                                {% if projet.est_associe_a_une_association %}
+                                                    Verified Association
+                                                {% else %}
+                                                    Project Creator
+                                                {% endif %}
+                                            </small>
+                                        </div>
+                                    </div>
+                                </button>
+                            </h2>
+                            <div id="basicInfo" class="accordion-collapse collapse" data-bs-parent="#creatorAccordion">
+                                <div class="accordion-body">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <strong><i class="bi bi-geo-alt text-muted me-2"></i>Location</strong>
+                                                <p class="mb-0">
+                                                    {% if projet.est_associe_a_une_association %}
+                                                        {{ projet.association.ville|default:"Not specified" }}
+                                                        {% if projet.association.pays %}, {{ projet.association.pays }}{% endif %}
+                                                    {% else %}
+                                                        {{ projet.porteur.ville|default:"Not specified" }}
+                                                        {% if projet.porteur.pays %}, {{ projet.porteur.pays }}{% endif %}
+                                                    {% endif %}
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <strong><i class="bi bi-calendar text-muted me-2"></i>Member Since</strong>
+                                                <p class="mb-0">
+                                                    {% if projet.est_associe_a_une_association %}
+                                                        {{ projet.association.date_creation_association|date:"Y"|default:"Not specified" }}
+                                                    {% else %}
+                                                        {{ projet.porteur.date_joined|date:"M Y" }}
+                                                    {% endif %}
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Trust Badges -->
+                                    <div class="d-flex gap-2 mb-3">
+                                        {% if projet.est_associe_a_une_association %}
+                                            <span class="badge bg-success">
+                                                <i class="bi bi-shield-check me-1"></i>Verified
+                                            </span>
+                                        {% else %}
+                                            <span class="badge bg-primary">
+                                                <i class="bi bi-person-check me-1"></i>Verified
+                                            </span>
+                                        {% endif %}
+                                        
+                                        {% if projet.porteur.email_verifie %}
+                                            <span class="badge bg-info">
+                                                <i class="bi bi-envelope-check me-1"></i>Email Verified
+                                            </span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Statistics Accordion Item -->
+                        <div class="accordion-item border-0">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#statistics">
+                                    <i class="bi bi-graph-up me-2"></i>Performance Statistics
+                                </button>
+                            </h2>
+                            <div id="statistics" class="accordion-collapse collapse" data-bs-parent="#creatorAccordion">
+                                <div class="accordion-body">
+                                    <div class="row text-center">
+                                        <div class="col-6 mb-3">
+                                            <div class="stat-number text-primary fw-bold">{{ projet.porteur.get_nombre_projets_lances }}</div>
+                                            <small class="text-muted">Projects</small>
+                                        </div>
+                                        <div class="col-6 mb-3">
+                                            <div class="stat-number text-success fw-bold">{{ projet.porteur.get_taux_reussite }}%</div>
+                                            <small class="text-muted">Success Rate</small>
+                                        </div>
+                                        <div class="col-6">
+                                            <div class="stat-number text-info fw-bold">{{ projet.porteur.get_total_collecte|intcomma }}ℏ</div>
+                                            <small class="text-muted">Total Raised</small>
+                                        </div>
+                                        <div class="col-6">
+                                            <div class="stat-number text-warning fw-bold">{{ projet.porteur.get_contributeurs_totaux }}</div>
+                                            <small class="text-muted">Supporters</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Bio Accordion Item -->
+                        {% if projet.est_associe_a_une_association and projet.association.description_courte or not projet.est_associe_a_une_association and projet.porteur.bio %}
+                        <div class="accordion-item border-0">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#bio">
+                                    <i class="bi bi-person-lines-fill me-2"></i>About
+                                </button>
+                            </h2>
+                            <div id="bio" class="accordion-collapse collapse" data-bs-parent="#creatorAccordion">
+                                <div class="accordion-body">
+                                    {% if projet.est_associe_a_une_association %}
+                                        {{ projet.association.description_courte|linebreaks }}
+                                        {% if projet.association.causes_defendues %}
+                                        <div class="mt-3">
+                                            <strong>Causes We Support:</strong>
+                                            <p class="mb-0">{{ projet.association.causes_defendues }}</p>
+                                        </div>
+                                        {% endif %}
+                                    {% else %}
+                                        {{ projet.porteur.bio|linebreaks }}
+                                        {% if projet.porteur.organisation %}
+                                        <div class="mt-3">
+                                            <strong>Organization:</strong>
+                                            <p class="mb-0">{{ projet.porteur.organisation }}</p>
+                                        </div>
+                                        {% endif %}
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <!-- Contact Accordion Item -->
+                        <div class="accordion-item border-0">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#contact">
+                                    <i class="bi bi-link-45deg me-2"></i>Connect & Links
+                                </button>
+                            </h2>
+                            <div id="contact" class="accordion-collapse collapse" data-bs-parent="#creatorAccordion">
+                                <div class="accordion-body">
+                                    <div class="d-flex gap-2 flex-wrap">
+                                        {% if projet.est_associe_a_une_association %}
+                                            {% if projet.association.site_web %}
+                                                <a href="{{ projet.association.site_web }}" target="_blank" class="btn btn-outline-primary btn-sm">
+                                                    <i class="bi bi-globe me-1"></i>Website
+                                                </a>
+                                            {% endif %}
+                                        {% else %}
+                                            {% if projet.porteur.site_web %}
+                                                <a href="{{ projet.porteur.site_web }}" target="_blank" class="btn btn-outline-primary btn-sm">
+                                                    <i class="bi bi-globe me-1"></i>Website
+                                                </a>
+                                            {% endif %}
+                                            {% if projet.porteur.linkedin %}
+                                                <a href="{{ projet.porteur.linkedin }}" target="_blank" class="btn btn-outline-primary btn-sm">
+                                                    <i class="bi bi-linkedin me-1"></i>LinkedIn
+                                                </a>
+                                            {% endif %}
+                                            {% if projet.porteur.twitter %}
+                                                <a href="{{ projet.porteur.twitter }}" target="_blank" class="btn btn-outline-info btn-sm">
+                                                    <i class="bi bi-twitter me-1"></i>Twitter
+                                                </a>
+                                            {% endif %}
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Blockchain Activity -->
+            <div class="card mb-4 shadow-sm">
+                <div class="card-header bg-light">
+                    <h3 class="d-flex justify-content-between align-items-center mb-0">
+                        <span><i class="bi bi-link-45deg me-2"></i>Blockchain Activity</span>
+                        {% if projet.has_hedera_topic %}
+                        <span class="badge bg-success">HCS Active</span>
+                        {% endif %}
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <!-- Topic Information -->
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <div>
+                            <strong><i class="bi bi-hash me-1"></i>Topic ID:</strong> 
+                            {% if projet.topic_id %}
+                            <code class="ms-1">{{ projet.topic_id }}</code>
+                            {% else %}
+                            <span class="text-muted">Not configured</span>
+                            {% endif %}
+                        </div>
+                        {% if projet.has_hedera_topic %}
+                        <a href="{{ projet.topic_hashscan_link }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-box-arrow-up-right me-1"></i>Explore
+                        </a>
+                        {% endif %}
+                    </div>
+
+                    <!-- Recent Transactions -->
+                    <h5 class="mb-3"><i class="bi bi-currency-exchange me-2"></i>Recent Transactions</h5>
+                    {% if transactions %}
+                    <div class="list-group">
+                        {% for transaction in transactions %}
+                        <div class="list-group-item">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <small class="text-muted">{{ transaction.date_transaction|date:"M d, Y H:i" }}</small>
+                                    <div class="mt-1">
+                                        {% if transaction.hedera_transaction_hash %}
+                                        <a href="https://hashscan.io/testnet/transaction/{{ transaction.hedera_transaction_hash }}" 
+                                           target="_blank" class="text-decoration-none btn btn-sm btn-outline-secondary me-2">
+                                            Voir Transaction
+                                        </a>
+                                        {% endif %}
+                                        {% if transaction.hedera_message_id %}
+                                        <a href="{{ transaction.hedera_message_hashscan_url }}" 
+                                           target="_blank" class="text-decoration-none btn btn-sm btn-outline-info">
+                                            <i class="bi bi-chat-text me-1"></i>Message
+                                        </a>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div>
+                                    <span class="badge bg-success">{{ transaction.montant|floatformat:0 }} ℏ</span>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-wallet2 display-4 text-muted mb-3"></i>
+                        <p class="text-muted">No transactions recorded</p>
+                    </div>
+                    {% endif %}
+
+                    <!-- Summary Statistics -->
+                    <div class="mt-4 p-3 bg-light rounded">
+                        <div class="row text-center">
+                            <div class="col-4">
+                                <h5 class="text-primary mb-1">{{ transactions|length }}</h5>
+                                <small class="text-muted">Transactions</small>
+                            </div>
+                            <div class="col-4">
+                                <h5 class="text-success mb-1">{{ projet.montant_engage|floatformat:0 }} ℏ</h5>
+                                <small class="text-muted">Total Raised</small>
+                            </div>
+                            <div class="col-4">
+                                <h5 class="{% if projet.has_hedera_topic %}text-success{% else %}text-warning{% endif %} mb-1">
+                                    {% if projet.has_hedera_topic %}Active{% else %}Inactive{% endif %}
+                                </h5>
+                                <small class="text-muted">HCS Status</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Donation Form -->
+            <div class="card donation-card shadow-lg mb-4">
+                <div class="card-header  text-white text-center py-3" 
+                style='background: linear-gradient(45deg, #0d6efd, #6f42c1);
+                       border: none;
+                       transition: all 0.3s ease;'>
+                    <h3>
+                        <i class="bi bi-heart-fill me-2"></i>Support this Project</h3>
+                </div>
+                <div class="card-body">
+                    {% if user.is_authenticated and projet.est_actif %}
+                        {% if user.has_active_wallet %}
+                            <form method="post" action="{% url 'process_donation' projet.id %}">
+                                {% csrf_token %}
+                                <div class="mb-3">
+                                    <label for="amount" class="form-label">Amount (HBAR)</label>
+                                    <input type="number" class="form-control form-control-lg" id="amount" name="amount" 
+                                           min="1" step="1" required placeholder="10">
+                                    <small class="text-muted">1 HBAR ≈ {{ conversions.hbar_to_fcfa_rate|floatformat:2 }} FCFA</small>
+                                </div>
+                                 
+                                <button type="submit" class="btn btn-primary w-100 py-2">
+                                    <i class="bi bi-heart-fill me-2"></i>Contribute
+                                </button>
+                            </form>
+                            
+                            <!-- Wallet Info -->
+                            <div class="mt-3 p-3 bg-light rounded">
+                                <div class="d-flex align-items-center">
+                                    <i class="bi bi-wallet2 text-success me-2"></i>
+                                    <div>
+                                        <small class="d-block">Your wallet:</small>
+                                        <strong>{{ user.hedera_account_id|truncatechars:12 }}</strong>
+                                    </div>
+                                </div>
+                                <a href="{% url 'voir_wallet' %}" class="btn btn-sm btn-outline-secondary w-100 mt-2">
+                                    <i class="bi bi-eye me-1"></i>View Details
+                                </a>
+                            </div>
+                        {% else %}
+                            <div class="alert alert-info">
+                                <div class="d-flex align-items-center">
+                                    <div class="spinner-border spinner-border-sm me-2" role="status">
+                                        <span class="visually-hidden">Loading...</span>
+                                    </div>
+                                    <span>Automatic wallet configuration...</span>
+                                </div>
+                                <p class="mt-2 mb-0 small">Please refresh the page in a few seconds.</p>
+                            </div>
+                        {% endif %}
+                    {% else %}
+                        <div class="alert alert-info text-center">
+                            <i class="bi bi-info-circle me-2"></i>
+                            {% if not user.is_authenticated %}
+                                <a href="{% url 'connexion' %}?next={{ request.path }}" class="text-decoration-none fw-bold">
+                                    Sign in
+                                </a> to contribute to this project.
+                            {% elif not projet.est_actif %}
+                                This project is not currently accepting donations.
+                                {% if projet.statut == 'termine' %}
+                                    <div class="mt-2">🎉 Project has reached its funding goal!</div>
+                                {% elif projet.statut == 'annule' %}
+                                    <div class="mt-2">❌ Project has been cancelled.</div>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Quick Stats Card -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="bi bi-graph-up me-2"></i>Project Stats</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-6 mb-3">
+                            <div class="stat-number text-primary fw-bold">{{ projet.vues }}</div>
+                            <small class="text-muted">Views</small>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <div class="stat-number text-success fw-bold">{{ projet.contributeurs_count }}</div>
+                            <small class="text-muted">Contributors</small>
+                        </div>
+                        <div class="col-6">
+                            <div class="stat-number text-info fw-bold">{{ projet.partages }}</div>
+                            <small class="text-muted">Shares</small>
+                        </div>
+                        <div class="col-6">
+                            <div class="stat-number text-warning fw-bold">{{ projet.taux_conversion }}%</div>
+                            <small class="text-muted">Conversion</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Project Details Card -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="bi bi-info-square me-2"></i>Project Details</h5>
+                </div>
+                <div class="card-body">
+                    <div class="project-details-list">
+                        <div class="detail-item mb-2">
+                            <strong><i class="bi bi-grid me-2 text-primary"></i>Category:</strong>
+                            <span class="float-end">{{ projet.categorie_display }}</span>
+                        </div>
+                        <div class="detail-item mb-2">
+                            <strong><i class="bi bi-cash-coin me-2 text-success"></i>Funding Type:</strong>
+                            <span class="float-end">{{ projet.get_type_financement_display }}</span>
+                        </div>
+                        <div class="detail-item mb-2">
+                            <strong><i class="bi bi-calendar me-2 text-info"></i>Campaign Duration:</strong>
+                            <span class="float-end">{{ projet.duree_campagne }} days</span>
+                        </div>
+                        <div class="detail-item mb-2">
+                            <strong><i class="bi bi-flag me-2 text-warning"></i>Minimum Goal:</strong>
+                            <span class="float-end">{{ projet.montant_minimal|intcomma }} HBAR</span>
+                        </div>
+                        {% if projet.date_debut %}
+                        <div class="detail-item mb-2">
+                            <strong><i class="bi bi-clock me-2 text-secondary"></i>Started:</strong>
+                            <span class="float-end">{{ projet.date_debut|date:"M d, Y" }}</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Similar Projects Section -->
+    {% if projets_similaires %}
+    <div class="row mt-5">
+        <div class="col-12">
+            <h2 class="mb-4">Similar Projects</h2>
+            <div class="row">
+                {% for projet_similaire in projets_similaires %}
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100 shadow-sm">
+                        {% if projet_similaire.cover_image %}
+                        <img src="{{ projet_similaire.cover_image.url }}" class="card-img-top" alt="{{ projet_similaire.titre }}" style="height: 200px; object-fit: cover;">
+                        {% else %}
+                        <div class="default-image d-flex align-items-center justify-content-center bg-light" style="height: 200px;">
+                            <i class="bi bi-image text-muted"></i>
+                        </div>
+                        {% endif %}
+                        <div class="card-body">
+                            <h5 class="card-title">{{ projet_similaire.titre }}</h5>
+                            <p class="card-text text-muted small">{{ projet_similaire.description_courte|default:projet_similaire.description|truncatewords:20 }}</p>
+                            
+                            <div class="progress mb-3" style="height: 8px;">
+                                <div class="progress-bar bg-success" role="progressbar" 
+                                     style="width: {{ projet_similaire.pourcentage_financement }}%;" 
+                                     aria-valuenow="{{ projet_similaire.pourcentage_financement }}" 
+                                     aria-valuemin="0" 
+                                     aria-valuemax="100">
+                                </div>
+                            </div>
+                            
+                            <div class="d-flex justify-content-between small text-muted">
+                                <span>{{ projet_similaire.pourcentage_financement }}% funded</span>
+                                <span>{{ projet_similaire.jours_restants }} days left</span>
+                            </div>
+                        </div>
+                        <div class="card-footer bg-transparent">
+                            <a href="{% url 'detail_projet' projet_similaire.audit_uuid %}" class="btn btn-outline-primary w-100 btn-sm">
+                                View Project
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Gallery Modal -->
+<div class="modal fade" id="galleryModal" tabindex="-1" aria-labelledby="galleryModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="galleryModalLabel">Project Image</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center">
+                <img id="modalImage" src="" class="img-fluid rounded" alt="" style="max-height: 70vh;">
+                <div id="modalCaption" class="mt-3 text-muted"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+{% if projet.statut in 'brouillon rejete' %}
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteModalLabel">Confirm Deletion</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                Are you sure you want to delete the project "{{ projet.titre }}"? This action cannot be undone.
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form method="post" action="{% url 'supprimer_projet' projet.audit_uuid %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">Delete Permanently</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hero-image-container {
+        position: relative;
+    }
+    
+    .hero-image-container::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 100px;
+        background: linear-gradient(transparent, rgba(255,255,255,0.8));
+    }
+    
+    .gallery-item {
+        transition: transform 0.3s ease;
+    }
+    
+    .gallery-item:hover {
+        transform: translateY(-5px);
+    }
+    
+    .image-caption {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+    
+    .gallery-item:hover .image-caption {
+        opacity: 1;
+    }
+    
+    .stat-number {
+        font-size: 1.5rem;
+        font-weight: bold;
+    }
+    
+    .detail-item {
+        padding: 0.5rem 0;
+        border-bottom: 1px solid #f0f0f0;
+    }
+    
+    .detail-item:last-child {
+        border-bottom: none;
+    }
+    
+    .donation-card {
+        border: 2px solid var(--bs-primary);
+        border-radius: 15px;
+        transition: transform 0.2s ease;
+    }
+    
+    .donation-card:hover {
+        transform: translateY(-2px);
+    }
+    
+    .progress-bar {
+        font-weight: bold;
+        font-size: 0.9rem;
+    }
+    
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(13, 110, 253, 0.3);
+    }
+    
+    .projet-description {
+        line-height: 1.8;
+        font-size: 1.1rem;
+    }
+    
+    .card {
+        border: none;
+        border-radius: 15px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    
+    .card-header {
+        border-radius: 15px 15px 0 0 !important;
+        background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+    }
+
+    /* Milestones Styles */
+    .milestones-container {
+        padding: 0;
+    }
+
+    .milestone-item {
+        padding: 1rem 1.5rem;
+        border-bottom: 1px solid #f0f0f0;
+        transition: background-color 0.2s ease;
+    }
+
+    .milestone-item:last-child {
+        border-bottom: none;
+    }
+
+    .milestone-item:hover {
+        background-color: #f8f9fa;
+    }
+
+    .milestone-item.completed {
+        background-color: #f8fff8;
+        border-left: 4px solid #28a745;
+    }
+
+    .milestone-item.approved {
+        background-color: #f0f9ff;
+        border-left: 4px solid #17a2b8;
+    }
+
+    .milestone-header {
+        display: flex;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+
+    .milestone-icon {
+        font-size: 1.5rem;
+        margin-top: 0.25rem;
+        flex-shrink: 0;
+    }
+
+    .milestone-content {
+        flex: 1;
+    }
+
+    .milestone-title {
+        display: flex;
+        justify-content: between;
+        align-items: center;
+        margin-bottom: 0.5rem;
+        gap: 1rem;
+    }
+
+    .milestone-amount {
+        background: #e9ecef;
+        padding: 0.25rem 0.5rem;
+        border-radius: 0.375rem;
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: #495057;
+    }
+
+    .milestone-status {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .status-badge {
+        padding: 0.25rem 0.75rem;
+        border-radius: 1rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    .status-badge.completed {
+        background-color: #d4edda;
+        color: #155724;
+    }
+
+    .status-badge.approved {
+        background-color: #d1ecf1;
+        color: #0c5460;
+    }
+
+    .status-badge.pending {
+        background-color: #fff3cd;
+        color: #856404;
+    }
+
+    .status-badge.waiting {
+        background-color: #e2e3e5;
+        color: #383d41;
+    }
+
+    .transaction-link {
+        color: #6c757d;
+        text-decoration: none;
+        font-size: 0.875rem;
+    }
+
+    .transaction-link:hover {
+        color: #495057;
+    }
+
+    .milestone-description {
+        margin-top: 0.5rem;
+        padding-left: 2.5rem;
+    }
+
+    /* Accordion Improvements */
+    .accordion-button {
+        border-radius: 0 !important;
+        padding: 1rem 1.5rem;
+    }
+
+    .accordion-button:not(.collapsed) {
+        background-color: #f8f9fa;
+        color: #212529;
+    }
+
+    .accordion-body {
+        padding: 1.5rem;
+    }
+
+    .accordion-item:first-of-type .accordion-button {
+        border-top-left-radius: 0.375rem !important;
+        border-top-right-radius: 0.375rem !important;
+    }
+
+    .accordion-item:last-of-type .accordion-button.collapsed {
+        border-bottom-left-radius: 0.375rem !important;
+        border-bottom-right-radius: 0.375rem !important;
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Gallery Modal functionality
+    const galleryModal = document.getElementById('galleryModal');
+    if (galleryModal) {
+        galleryModal.addEventListener('show.bs.modal', function (event) {
+            const button = event.relatedTarget;
+            const imageUrl = button.getAttribute('data-bs-image');
+            const caption = button.getAttribute('data-bs-caption');
+            
+            const modalImage = document.getElementById('modalImage');
+            const modalCaption = document.getElementById('modalCaption');
+            
+            modalImage.src = imageUrl;
+            modalCaption.textContent = caption || '';
+        });
+    }
+    
+    // Smooth scrolling for anchor links
+    document.addEventListener('DOMContentLoaded', function() {
+        const anchorLinks = document.querySelectorAll('a[href^="#"]');
+        anchorLinks.forEach(link => {
+            link.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}

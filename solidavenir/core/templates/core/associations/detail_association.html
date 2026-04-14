@@ -1,0 +1,702 @@
+{% extends 'base.html' %}
+{% load static humanize %}
+
+{% block title %}{{ association.nom }} - Solidavenir{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Header Section with Improved Text Readability */
+    .association-header {
+        position: relative;
+        color: white;
+        padding: 4rem 0 3rem 0;
+        margin: 0;
+        width: 100%;
+        min-height: 400px;
+        max-height: 600px;
+        overflow: hidden;
+    }
+    
+    .header-background {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        z-index: 1;
+    }
+    
+ 
+    
+    .header-content {
+        position: relative;
+        z-index: 3;
+        padding-top: 6rem;
+    }
+    
+    .association-header .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 15px;
+    }
+    
+    /* Text containers with better background */
+    .text-container {
+        background: rgba(0, 0, 0, 0.7);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        padding: 1.5rem 2rem;
+        border-radius: 15px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    }
+    
+    .text-badge {
+        background: rgba(0, 0, 0, 0.8) !important;
+        backdrop-filter: blur(5px);
+        -webkit-backdrop-filter: blur(5px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: white !important;
+        font-weight: 500;
+    }
+    
+    .text-badge-light {
+        background: rgba(255, 255, 255, 0.9) !important;
+        color: #333 !important;
+        font-weight: 500;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+    
+    /* Logo Container */
+    .logo-container {
+        position: relative;
+        z-index: 4;
+        margin-bottom: 1.5rem;
+    }
+    
+    .association-logo {
+        width: 150px;
+        height: 150px;
+        object-fit: cover;
+        border: 4px solid white;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+        background: white;
+    }
+    
+    /* Responsive Adjustments */
+    @media (max-width: 768px) {
+        .association-header {
+            padding: 3rem 0 2rem 0;
+            min-height: 350px;
+            max-height: 500px;
+        }
+        
+        .header-content {
+            padding-top: 4rem;
+            text-align: center;
+        }
+        
+        .association-logo {
+            width: 120px;
+            height: 120px;
+        }
+        
+        .logo-container {
+            margin-bottom: 1rem;
+        }
+        
+        .text-container {
+            padding: 1rem 1.5rem;
+            margin: 0 0.5rem;
+        }
+    }
+    
+    @media (max-width: 576px) {
+        .association-header {
+            padding: 2.5rem 0 1.5rem 0;
+            min-height: 300px;
+            max-height: 450px;
+        }
+        
+        .header-content {
+            padding-top: 3rem;
+        }
+        
+        .association-logo {
+            width: 100px;
+            height: 100px;
+        }
+        
+        .text-container {
+            padding: 1rem;
+        }
+    }
+
+    /* Content Styling */
+    .gallery-image {
+        transition: transform 0.3s ease;
+    }
+    
+    .gallery-image:hover {
+        transform: scale(1.05);
+    }
+    
+    .social-btn {
+        width: 45px;
+        height: 45px;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+    }
+    
+    .social-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+    
+    .bg-gradient-instagram {
+        background: linear-gradient(45deg, #405DE6, #5851DB, #833AB4, #C13584, #E1306C, #FD1D1D, #F56040, #F77737, #FCAF45, #FFDC80) !important;
+    }
+    
+    .badge-domain {
+        background: linear-gradient(135deg, var(--primary-blue), #083a63);
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 50px;
+        font-weight: 600;
+        display: inline-block;
+    }
+    
+    .project-card {
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    
+    .project-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    }
+    
+    .contact-info {
+        padding: 1rem 0;
+    }
+    
+    .contact-info h5 {
+        border-bottom: 2px solid var(--primary-blue);
+        padding-bottom: 0.5rem;
+    }
+    
+    /* Responsive Grid Adjustments */
+    @media (max-width: 768px) {
+        .card-body {
+            padding: 1rem;
+        }
+        
+        .display-5 {
+            font-size: 1.8rem;
+        }
+        
+        .fs-4 {
+            font-size: 1.1rem !important;
+        }
+        
+        .fs-6 {
+            font-size: 0.9rem !important;
+        }
+    }
+    
+    @media (max-width: 576px) {
+        .display-5 {
+            font-size: 1.5rem;
+        }
+        
+        .fs-4 {
+            font-size: 1rem !important;
+        }
+        
+        .btn-lg {
+            padding: 0.5rem 1rem;
+            font-size: 0.9rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Header Section with Improved Text Readability -->
+<section class="association-header">
+    <div class="header-background" 
+         style="background-image: url('{{ association.get_cover_url }}');">
+    </div>
+    
+    <div class="header-overlay"></div>
+    
+    <div class="container">
+        <div class="row align-items-center header-content">
+            <!-- Logo for mobile -->
+            <div class="col-12 d-md-none text-center logo-container">
+                <img src="{{ association.get_logo_url }}" 
+                     alt="{{ association.nom }}"
+                     class="rounded-circle association-logo">
+            </div>
+            
+            <!-- Logo for desktop -->
+            <div class="col-md-3 d-none d-md-block text-center text-md-start logo-container">
+                <img src="{{ association.get_logo_url }}" 
+                     alt="{{ association.nom }}"
+                     class="rounded-circle association-logo">
+            </div>
+            
+            <!-- Text content with improved background -->
+            <div class="col-md-9 text-center text-md-start mt-3 mt-md-0">
+                <div class="text-container">
+                    <h1 class="fw-bold mb-2 display-5 text-white">{{ association.nom }}</h1>
+                    
+                    {% if association.slogan %}
+                    <p class="lead mb-3 fs-4 text-white">{{ association.slogan }}</p>
+                    {% endif %}
+                    
+                    <div class="d-flex flex-wrap gap-2 justify-content-center justify-content-md-start">
+                        {% if association.ville %}
+                        <span class="badge text-badge-light fs-6">
+                            <i class="bi bi-geo-alt me-1"></i>
+                            {{ association.ville }}{% if association.pays %}, {{ association.pays }}{% endif %}
+                        </span>
+                        {% endif %}
+                        <span class="badge text-badge-light fs-6">
+                            <i class="bi bi-people me-1"></i>
+                            {{ association.get_statut_juridique_display }}
+                        </span>
+                        {% if association.date_creation_association %}
+                        <span class="badge text-badge-light fs-6">
+                            <i class="bi bi-calendar me-1"></i>
+                            Since {{ association.date_creation_association.year }}
+                        </span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container py-4">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-lg-4 mb-4">
+            <!-- Quick Actions -->
+<div class="card mb-4 shadow-sm">
+    <div class="card-body text-center">
+        <h5 class="card-title text-primary mb-3">Quick Actions</h5>
+
+        <div class="d-grid gap-2 mb-3">
+            <a href="#contact" class="btn btn-primary btn-lg">
+                <i class="bi bi-envelope me-2"></i>Contact Us
+            </a>
+
+            {% if association.site_web %}
+            <a href="{{ association.site_web }}" target="_blank" class="btn btn-outline-primary">
+                <i class="bi bi-globe me-2"></i>Website
+            </a>
+            {% endif %}
+
+            {% if user.is_authenticated and est_membre %}
+            <a href="{% url 'modifier_profil_association' %}" class="btn btn-outline-secondary">
+                <i class="bi bi-pencil me-2"></i>Edit Profile
+            </a>
+            {% endif %}
+
+            {% if user.is_authenticated %}
+                {% if user.has_active_wallet %}
+                <a href="{% url 'transfer_direct' %}?association={{ association.id }}" 
+                   class="btn btn-success btn-lg">
+                  Support {{ association.nom }}
+                </a>
+                {% else %}
+                <button class="btn btn-secondary btn-lg" disabled>
+                    <i class="bi bi-wallet2 me-2"></i>Wallet inactif
+                </button>
+                {% endif %}
+            {% else %}
+            <a href="{% url 'connexion' %}" class="btn btn-outline-success btn-lg">
+                <i class="bi bi-person me-2"></i>Support {{ association.nom }}
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+
+            <!-- Key Statistics -->
+            <div class="card mb-4 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title text-primary mb-3">
+                        <i class="bi bi-graph-up me-2"></i>Key Statistics
+                    </h5>
+                    
+                    {% if association.nombre_adherents %}
+                    <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                        <span class="text-muted">Members</span>
+                        <strong class="text-primary">{{ association.nombre_adherents|intcomma }}</strong>
+                    </div>
+                    {% endif %}
+                    
+                    {% if association.nombre_beneficiaires %}
+                    <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                        <span class="text-muted">Beneficiaries</span>
+                        <strong class="text-primary">{{ association.nombre_beneficiaires|intcomma }}</strong>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                        <span class="text-muted">Active Projects</span>
+                        <strong class="text-primary">{{ association.get_projets_actifs.count }}</strong>
+                    </div>
+                    
+                    {% if association.get_total_collecte %}
+                    <div class="d-flex justify-content-between align-items-center py-2">
+                        <span class="text-muted">Total Collected</span>
+                        <strong class="text-success">{{ association.get_total_collecte|intcomma }} FCFA</strong>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Partnerships -->
+            {% if association.partenariats %}
+            <div class="card mb-4 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title text-primary mb-3">
+                        <i class="bi bi-handshake text-success me-2"></i>Partnerships
+                    </h5>
+                    <div class="text-muted fs-6">
+                        {{ association.partenariats|linebreaks }}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Transparency -->
+            {% if association.transparent_finances or association.transparent_actions %}
+            <div class="card mb-4 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title text-primary mb-3">
+                        <i class="bi bi-shield-check me-2"></i>Transparency
+                    </h5>
+                    <div class="small">
+                        {% if association.transparent_finances %}
+                        <div class="d-flex align-items-center mb-2">
+                            <i class="bi bi-check-circle-fill text-success me-2"></i>
+                            <span>Financial Transparency</span>
+                        </div>
+                        {% endif %}
+                        {% if association.transparent_actions %}
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-check-circle-fill text-success me-2"></i>
+                            <span>Action Transparency</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Social Media -->
+            {% if association.facebook or association.twitter or association.linkedin or association.instagram %}
+            <div class="card shadow-sm">
+                <div class="card-body text-center">
+                    <h5 class="card-title text-primary mb-3">Follow Us</h5>
+                    <div class="d-flex justify-content-center gap-3">
+                        {% if association.facebook %}
+                        <a href="{{ association.facebook }}" target="_blank" class="social-btn bg-primary text-white">
+                            <i class="bi bi-facebook fs-5"></i>
+                        </a>
+                        {% endif %}
+                        {% if association.twitter %}
+                        <a href="{{ association.twitter }}" target="_blank" class="social-btn bg-info text-white">
+                            <i class="bi bi-twitter-x fs-5"></i>
+                        </a>
+                        {% endif %}
+                        {% if association.linkedin %}
+                        <a href="{{ association.linkedin }}" target="_blank" class="social-btn bg-primary text-white">
+                            <i class="bi bi-linkedin fs-5"></i>
+                        </a>
+                        {% endif %}
+                        {% if association.instagram %}
+                        <a href="{{ association.instagram }}" target="_blank" class="social-btn bg-gradient-instagram text-white">
+                            <i class="bi bi-instagram fs-5"></i>
+                        </a>
+                        {% endif %}
+                        {% if association.youtube %}
+                        <a href="{{ association.youtube }}" target="_blank" class="social-btn bg-danger text-white">
+                            <i class="bi bi-youtube fs-5"></i>
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-lg-8">
+            <!-- Action Domain -->
+            <div class="card mb-4 shadow-sm">
+                <div class="card-body">
+                    <h3 class="card-title text-primary mb-3">
+                        <i class="bi bi-bullseye me-2"></i>Action Domain
+                    </h3>
+                    <div class="mb-3">
+                        <span class="badge-domain">{{ association.get_domaine_principal_display }}</span>
+                    </div>
+                    {% if association.causes_defendues %}
+                    <p class="text-muted fs-6">{{ association.causes_defendues }}</p>
+                    {% endif %}
+                    
+                    {% if association.domaines_secondaires %}
+                    <div class="mt-3">
+                        <h6 class="text-primary">Secondary Domains:</h6>
+                        <div class="d-flex flex-wrap gap-2">
+                            {% for domaine in association.domaines_secondaires.split %}
+                            <span class="badge bg-light text-dark">{{ domaine.strip }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Mission -->
+            {% if association.description_longue %}
+            <div class="card mb-4 shadow-sm">
+                <div class="card-body">
+                    <h3 class="card-title text-primary mb-3">
+                        <i class="bi bi-flag me-2"></i>Our Mission
+                    </h3>
+                    <div class="text-muted fs-6">
+                        {{ association.description_longue|linebreaks }}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Active Projects -->
+            {% if association.get_projets_actifs %}
+            <div class="card mb-4 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h3 class="card-title text-primary mb-0">
+                            <i class="bi bi-rocket-takeoff me-2"></i>Active Projects
+                        </h3>
+                        <span class="badge bg-primary fs-6">{{ association.get_projets_actifs.count }} projects</span>
+                    </div>
+                    
+                    <div class="row">
+                        {% for projet in projets_actifs %}
+                        <div class="col-md-6 mb-3">
+                            <div class="card project-card h-100 border-0 shadow-sm">
+                                {% if projet.cover_image %}
+                                <img src="{{ projet.cover_image.url }}" 
+                                     class="card-img-top" 
+                                     alt="{{ projet.titre }}"
+                                     style="height: 200px; object-fit: cover;">
+                                {% else %}
+                                <div class="card-img-top bg-light d-flex align-items-center justify-content-center" 
+                                     style="height: 200px;">
+                                    <i class="bi bi-image text-muted" style="font-size: 3rem;"></i>
+                                </div>
+                                {% endif %}
+                                
+                                <div class="card-body d-flex flex-column">
+                                    <h6 class="card-title fw-bold text-dark">{{ projet.titre }}</h6>
+                                    <p class="card-text small text-muted mb-3 flex-grow-1">
+                                        {{ projet.description_courte|truncatewords:25 }}
+                                    </p>
+                                    
+                                    <div class="progress mb-2" style="height: 8px;">
+                                        <div class="progress-bar bg-success" 
+                                             style="width: {{ projet.pourcentage_financement }}%;">
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="d-flex justify-content-between small text-muted mb-3">
+                                        <span>{{ projet.pourcentage_financement }}% funded</span>
+                                        <span>{{ projet.jours_restants }} days left</span>
+                                    </div>
+                                    
+                                    <div class="d-flex justify-content-between align-items-center mt-auto">
+                                        <strong class="text-primary">
+                                            {{ projet.total_collecte|default:0|floatformat:0 }} FCFA
+                                        </strong>
+                                        <a href="{% url 'detail_projet' projet.audit_uuid %}" 
+                                           class="btn btn-primary btn-sm">
+                                            <i class="bi bi-heart me-1"></i>Support
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Featured Projects -->
+            {% if association.projets_phares %}
+            <div class="card mb-4 shadow-sm">
+                <div class="card-body">
+                    <h3 class="card-title text-primary mb-3">
+                        <i class="bi bi-star-fill text-warning me-2"></i>Featured Projects
+                    </h3>
+                    <div class="text-muted fs-6">
+                        {{ association.projets_phares|linebreaks }}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Current Actions -->
+            {% if association.actions_en_cours %}
+            <div class="card mb-4 shadow-sm">
+                <div class="card-body">
+                    <h3 class="card-title text-primary mb-3">
+                        <i class="bi bi-list-task text-info me-2"></i>Current Actions
+                    </h3>
+                    <div class="text-muted fs-6">
+                        {{ association.actions_en_cours|linebreaks }}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Photo Gallery -->
+            <div class="card mb-4 shadow-sm">
+                <div class="card-body">
+                    <h3 class="card-title text-primary mb-3">
+                        <i class="bi bi-images text-info me-2"></i>Photo Gallery
+                    </h3>
+                    
+                    {% if association.images.exists %}
+                    <div class="row g-2">
+                        {% for image in quatre_images %}
+                        <div class="col-6 col-md-3">
+                            <div class="position-relative">
+                                <img src="{{ image.image.url }}" 
+                                     class="img-fluid rounded gallery-image" 
+                                     alt="{{ image.legende|default:'' }}" 
+                                     style="height: 120px; width: 100%; object-fit: cover;"
+                                     title="{{ image.legende|default:'' }}">
+                                {% if image.legende %}
+                                <div class="position-absolute bottom-0 start-0 end-0 bg-dark bg-opacity-50 text-white p-1 small">
+                                    {{ image.legende|truncatewords:3 }}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    
+                    <div class="mt-4 d-flex flex-wrap gap-2">
+                        <a href="{% url 'association_images_list' association.slug %}" class="btn btn-outline-primary">
+                            <i class="bi bi-eye me-1"></i>View all photos ({{ association.images.count }})
+                        </a>
+                        
+                        {% if user.is_authenticated and est_membre %}
+                        <a href="{% url 'upload_association_image' association.slug %}" class="btn btn-primary">
+                            <i class="bi bi-plus-circle me-1"></i>Add a photo
+                        </a>
+                        {% endif %}
+                    </div>
+                    
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="bi bi-images text-muted" style="font-size: 4rem;"></i>
+                        <p class="text-muted mt-3 fs-6">No photos available at the moment.</p>
+                        
+                        {% if user.is_authenticated and est_membre %}
+                        <a href="{% url 'upload_association_image' association.slug %}" class="btn btn-primary mt-2">
+                            <i class="bi bi-plus-circle me-1"></i>Add the first photo
+                        </a>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Contact Information -->
+            <div class="card shadow-sm" id="contact">
+                <div class="card-body">
+                    <h3 class="card-title text-primary mb-4">
+                        <i class="bi bi-envelope me-2"></i>Contact Information
+                    </h3>
+                    
+                    <div class="row">
+                        {% if association.adresse_siege %}
+                        <div class="col-md-6 mb-4">
+                            <div class="contact-info">
+                                <h5 class="text-primary mb-3">
+                                    <i class="bi bi-geo-alt me-2"></i>Address
+                                </h5>
+                                <p class="mb-0 text-muted fs-6">
+                                    {{ association.adresse_siege }}<br>
+                                    {% if association.code_postal %}{{ association.code_postal }}{% endif %}
+                                    {% if association.ville %}{{ association.ville }}{% endif %}
+                                    {% if association.pays %}<br>{{ association.pays }}{% endif %}
+                                </p>
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        <div class="col-md-6 mb-4">
+                            <div class="contact-info">
+                                <h5 class="text-primary mb-3">
+                                    <i class="bi bi-person me-2"></i>Contact Details
+                                </h5>
+                                <p class="mb-2 text-muted fs-6">
+                                    {% if association.telephone %}
+                                    <i class="bi bi-telephone me-2"></i> {{ association.telephone }}<br>
+                                    {% endif %}
+                                    {% if association.email_contact %}
+                                    <i class="bi bi-envelope me-2"></i> {{ association.email_contact }}<br>
+                                    {% endif %}
+                                    {% if association.site_web %}
+                                    <i class="bi bi-globe me-2"></i> {{ association.site_web }}
+                                    {% endif %}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Legal Information -->
+                    <div class="row mt-4">
+                        {% if association.numero_agrement %}
+                        <div class="col-md-6">
+                            <div class="contact-info">
+                                <h5 class="text-primary mb-3">
+                                    <i class="bi bi-file-text me-2"></i>Legal Information
+                                </h5>
+                                <p class="mb-2 text-muted fs-6">
+                                    <strong>Approval number:</strong> {{ association.numero_agrement }}<br>
+                                    {% if association.date_creation_association %}
+                                    <strong>Created on:</strong> {{ association.date_creation_association|date:"d/m/Y" }}<br>
+                                    {% endif %}
+                                    {% if association.date_agrement %}
+                                    <strong>Approved on:</strong> {{ association.date_agrement|date:"d/m/Y" }}
+                                    {% endif %}
+                                </p>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

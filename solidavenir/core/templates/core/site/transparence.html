@@ -1,0 +1,447 @@
+{% extends 'base.html' %}
+{% load static humanize %}
+
+{% block title %}Transaction History - Solid'Avenir{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+    <!-- Header Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <h1 class="section-title">Transaction History</h1>
+                <button class="btn btn-outline-primary" type="button" data-bs-toggle="collapse" data-bs-target="#filterCollapse">
+                    <i class="bi bi-funnel me-2"></i>Filters
+                </button>
+            </div>
+            <p class="text-muted">Complete transparency of all transactions on the Hedera Hashgraph network</p>
+        </div>
+    </div>
+
+    <!-- Filters Section -->
+    <div class="collapse mb-4" id="filterCollapse">
+        <div class="card">
+            <div class="card-body">
+                <form method="get" class="row g-3">
+                    <div class="col-md-4">
+                        <label for="projet" class="form-label">Project</label>
+                        <select name="projet" id="projet" class="form-select">
+                            <option value="">All Projects</option>
+                            {% for projet in projets_actifs %}
+                                <option value="{{ projet.audit_uuid }}" {% if filters.projet == projet.audit_uuid %}selected{% endif %}>
+                                    {{ projet.titre }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label for="date_debut" class="form-label">Start Date</label>
+                        <input type="date" name="date_debut" id="date_debut" class="form-control" value="{{ filters.date_debut }}">
+                    </div>
+                    <div class="col-md-3">
+                        <label for="date_fin" class="form-label">End Date</label>
+                        <input type="date" name="date_fin" id="date_fin" class="form-control" value="{{ filters.date_fin }}">
+                    </div>
+                    <div class="col-md-2 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary w-100">Apply Filters</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="card-title">{{ stats.total_dons|intcomma }} HBAR</h4>
+                            <p class="card-text">Total Donations</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="bi bi-currency-dollar fs-1"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="card-title">{{ stats.total_transactions|intcomma }}</h4>
+                            <p class="card-text">Total Transactions</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="bi bi-list-check fs-1"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-3">
+            <div class="card bg-warning text-dark">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="card-title">{{ stats.total_distributions|intcomma }} HBAR</h4>
+                            <p class="card-text">Distributed to Beneficiaries</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="bi bi-people fs-1"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="card-title">{{ stats.total_commissions|intcomma }} HBAR</h4>
+                            <p class="card-text">Platform Commissions</p>
+                        </div>
+                        <div class="align-self-center">
+   <i class="bi bi-building-gear fs-1"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Transaction Tabs -->
+    <div class="row">
+        <div class="col-12">
+            <ul class="nav nav-tabs" id="transactionTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="donations-tab" data-bs-toggle="tab" data-bs-target="#donations" type="button" role="tab">
+                        Donations ({{ transactions.paginator.count }})
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="distributions-tab" data-bs-toggle="tab" data-bs-target="#distributions" type="button" role="tab">
+                        Distributions ({{ transactions_admin.count }})
+                    </button>
+                </li>
+            </ul>
+            
+            <div class="tab-content" id="transactionTabsContent">
+                <!-- Donations Tab -->
+                <div class="tab-pane fade show active" id="donations" role="tabpanel">
+                    <div class="card">
+                        <div class="card-body">
+                            {% if transactions %}
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>Contributor</th>
+                                            <th>Project</th>
+                                            <th>Amount (HBAR)</th>
+                                            <th>Fiat Value</th>
+                                            <th>Transaction Hash</th>
+                                            <th>HCS Message</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for transaction in transactions %}
+                                        <tr>
+                                            <td>{{ transaction.date_transaction|date:"M d, Y H:i" }}</td>
+                                            <td>
+                                                <span class="badge bg-light text-dark" data-bs-toggle="tooltip" title="{{ transaction.contributeur_anonymise }}">
+                                                    {{ transaction.contributeur.username|slice:":8" }}...
+                                                </span>
+                                            </td>
+
+<td>
+    {% if transaction.projet and transaction.projet.audit_uuid %}
+        <a href="{% url 'detail_projet' transaction.projet.audit_uuid %}" class="text-decoration-none">
+            {{ transaction.projet.titre }}
+        </a>
+    {% elif transaction.association %}
+        <div class="d-flex align-items-center">
+            <i class="fas fa-hands-helping text-warning me-2"></i>
+            <span class="text-muted">{{ transaction.association.nom }}</span>
+            <small class="ms-2 badge bg-warning">Transfert direct</small>
+        </div>
+    {% else %}
+        <span class="text-muted">N/A</span>
+    {% endif %}
+</td>
+                                            <td><strong>{{ transaction.montant|intcomma }}</strong></td>
+                                            <td>
+                                                <small class="text-muted">
+                                                    ~${{ transaction.montant|floatformat:2 }}
+                                                </small>
+                                            </td>
+                                            <td>
+                                                {% if transaction.hedera_transaction_hash %}
+                                                <a href="https://hashscan.io/testnet/transaction/{{ transaction.hedera_transaction_hash }}" target="_blank" class="text-decoration-none" data-bs-toggle="tooltip" title="View on HashScan">
+                                                    {{ transaction.hedera_transaction_hash|slice:":16" }}...
+                                                </a>
+                                                 
+                                                {% else %}
+                                                <span class="text-muted">Pending</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                {% if transaction.hedera_message_hashscan_url %}
+                                                <a href="{{ transaction.hedera_message_hashscan_url }}" target="_blank" class="text-decoration-none" data-bs-toggle="tooltip" title="View HCS Message">
+                                                    {{ transaction.hedera_message_hashscan_url|slice:":16" }}...
+                                                </a>
+                                                {% else %}
+                                                <span class="text-muted">-</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                <span class="badge {% if transaction.statut == 'confirme' %}bg-success{% else %}bg-warning{% endif %}">
+                                                    {{ transaction.get_statut_display }}
+                                                </span>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            
+                            <!-- Pagination -->
+                            {% if transactions.has_other_pages %}
+                            <nav aria-label="Transaction pagination">
+                                <ul class="pagination justify-content-center">
+                                    {% if transactions.has_previous %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ transactions.previous_page_number }}{% for key, value in filters.items %}{% if value %}&{{ key }}={{ value }}{% endif %}{% endfor %}">Previous</a>
+                                    </li>
+                                    {% endif %}
+                                    
+                                    {% for i in transactions.paginator.page_range %}
+                                        {% if transactions.number == i %}
+                                        <li class="page-item active"><span class="page-link">{{ i }}</span></li>
+                                        {% else %}
+                                        <li class="page-item"><a class="page-link" href="?page={{ i }}{% for key, value in filters.items %}{% if value %}&{{ key }}={{ value }}{% endif %}{% endfor %}">{{ i }}</a></li>
+                                        {% endif %}
+                                    {% endfor %}
+                                    
+                                    {% if transactions.has_next %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ transactions.next_page_number }}{% for key, value in filters.items %}{% if value %}&{{ key }}={{ value }}{% endif %}{% endfor %}">Next</a>
+                                    </li>
+                                    {% endif %}
+                                </ul>
+                            </nav>
+                            {% endif %}
+                            {% else %}
+                            <div class="text-center py-5">
+                                <i class="bi bi-inbox fs-1 text-muted"></i>
+                                <p class="text-muted mt-3">No donation transactions found matching your filters.</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Distributions Tab -->
+                <div class="tab-pane fade" id="distributions" role="tabpanel">
+                    <div class="card">
+                        <div class="card-body">
+                            {% if transactions_admin %}
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>Type</th>
+                                            <th>Project</th>
+                                            <th>Beneficiary</th>
+                                            <th>Net Amount (HBAR)</th>
+                                            <th>Commission</th>
+                                            <th>Fiat Value</th>
+                                            <th>HCS Message</th>
+                                            <th>Initiator</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for transaction in transactions_admin %}
+                                        <tr>
+                                            <td>{{ transaction.date_creation|date:"M d, Y H:i" }}</td>
+                                            <td>
+                                                <span class="badge {% if transaction.type_transaction == 'distribution' %}bg-success{% else %}bg-info{% endif %}">
+                                                    {{ transaction.get_type_transaction_display }}
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <a href="{% url 'detail_projet' transaction.projet.audit_uuid %}" class="text-decoration-none">
+                                                    {{ transaction.projet.titre|truncatewords:3 }}
+                                                </a>
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-light text-dark">
+                                                    {{ transaction.beneficiaire.username|slice:":8" }}...
+                                                </span>
+                                            </td>
+                                            <td><strong>{{ transaction.montant_net|intcomma }}</strong></td>
+                                            <td>
+                                                <small class="text-muted">
+                                                    {{ transaction_admin.commission|intcomma }} HBAR
+                                                    ({{ transaction.commission_pourcentage }}%)
+                                                </small>
+                                            </td>
+                                            <td>
+                                                <small class="text-muted">
+                                                    ~${{ transaction.montant_net|floatformat:2 }}
+                                                </small>
+                                            </td>
+                                            <td>
+                                                {% if transaction.hedera_message_hashscan_url %}
+                                                <a href="{{ transaction.hedera_message_hashscan_url }}" target="_blank" class="text-decoration-none" data-bs-toggle="tooltip" title="View HCS Message">
+                                                    {{ transaction.hedera_message_hashscan_url|slice:":16" }}...
+                                                </a>
+                                                {% else %}
+                                                <span class="text-muted">-</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                               
+                                                <span class="text-muted">SolidAvenir</span>
+                                               
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            {% else %}
+                            <div class="text-center py-5">
+                                <i class="bi bi-inbox fs-1 text-muted"></i>
+                                <p class="text-muted mt-3">No distribution transactions found matching your filters.</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Additional Information Section -->
+    <div class="row mt-5">
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Top Projects</h5>
+                </div>
+                <div class="card-body">
+                    {% if top_projets %}
+                    <div class="list-group list-group-flush">
+                        {% for projet in top_projets %}
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="mb-1">{{ projet.titre }}</h6>
+                                <small class="text-muted">{{ projet.nombre_dons }} donations</small>
+                            </div>
+                            <span class="badge bg-primary rounded-pill">{{ projet.total_collecte|intcomma }} HBAR</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-muted">No project data available.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Top Contributors</h5>
+                </div>
+                <div class="card-body">
+                    {% if top_donateurs %}
+                    <div class="list-group list-group-flush">
+                        {% for donateur in top_donateurs %}
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="mb-1">{{ donateur.get_full_name_or_username }}</h6>
+                                <small class="text-muted">{{ donateur.nombre_dons }} contributions</small>
+                            </div>
+                            <span class="badge bg-success rounded-pill">{{ donateur.total_dons|intcomma }} HBAR</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-muted">No contributor data available.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .table th {
+        border-top: none;
+        font-weight: 600;
+        color: var(--primary-color);
+    }
+    
+  .nav-tabs .nav-link {
+    color: #333 !important;  /* texte sombre pour onglets inactifs */
+}
+
+.nav-tabs .nav-link.active {
+    color: #fff !important;          /* texte blanc pour actif */
+    background-color: #0d6efd !important; /* bleu Bootstrap pour l'actif */
+    border-color: #0d6efd #0d6efd #fff !important;
+}
+    
+    .badge {
+        font-size: 0.75em;
+    }
+    
+    .card {
+        border: none;
+        box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+    }
+    
+    .card.bg-primary, .card.bg-success, .card.bg-warning, .card.bg-info {
+        border: none;
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Initialize tooltips
+    document.addEventListener('DOMContentLoaded', function() {
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl)
+        });
+        
+        // Preserve tab state on page refresh
+        const activeTab = localStorage.getItem('activeTransactionTab');
+        if (activeTab) {
+            const tabTrigger = document.querySelector(`[data-bs-target="${activeTab}"]`);
+            if (tabTrigger) {
+                new bootstrap.Tab(tabTrigger).show();
+            }
+        }
+        
+        // Store tab state when changed
+        document.getElementById('transactionTabs').addEventListener('shown.bs.tab', function (e) {
+            localStorage.setItem('activeTransactionTab', e.target.getAttribute('data-bs-target'));
+        });
+    });
+</script>
+{% endblock %}

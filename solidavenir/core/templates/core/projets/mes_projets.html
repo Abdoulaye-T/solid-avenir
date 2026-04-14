@@ -1,0 +1,322 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block content %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+<div class="container py-5">
+    <div class="row mb-4">
+        <div class="col">
+            <h1 class="h2">My Projects</h1>
+            <p class="text-muted">Manage all your crowdfunding projects</p>
+        </div>
+        <div class="col-auto">
+            <a href="{% url 'creer_projet' %}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> New Project
+            </a>
+        </div>
+    </div>
+
+    <!-- Statistics -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-light">
+                <div class="card-body text-center">
+                    <h3>{{ stats.total_projets }}</h3>
+                    <p class="text-muted mb-0">Total Projects</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-light">
+                <div class="card-body text-center">
+                    <h3>{{ stats.projets_actifs }}</h3>
+                    <p class="text-muted mb-0">Active Projects</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-light">
+                <div class="card-body text-center">
+                    <h3>{{ stats.total_collecte|intcomma }} FCFA</h3>
+                    <p class="text-muted mb-0">Total Collected</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-light">
+                <div class="card-body text-center">
+                    <h3>{{ stats.pourcentage_global }}%</h3>
+                    <p class="text-muted mb-0">Global Goal</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Projects list -->
+    <div class="card">
+        <div class="card-body">
+            {% if projets %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Project</th>
+                            <th>Status</th>
+                            <th>Amount</th>
+                            <th>Collected</th>
+                            <th>Tiers</th>
+                            <th>Tier Management</th>
+                            <th>Contributors</th>
+                            <th>Creation Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for projet in projets %}
+                        <tr>
+                            <td>
+                                <strong>{{ projet.titre }}</strong>
+                                <br>
+                                <small class="text-muted">{{ projet.description_courte|truncatewords:10 }}</small>
+                            </td>
+                            <td>
+                                <span class="badge {% if projet.statut == 'actif' %}bg-success{% elif projet.statut == 'en_attente' %}bg-warning{% elif projet.statut == 'termine' %}bg-info{% elif projet.statut == 'brouillon' %}bg-secondary{% else %}bg-danger{% endif %}">
+                                    {{ projet.get_statut_display }}
+                                </span>
+                            </td>
+                            <td>{{ projet.montant_demande|intcomma }} FCFA</td>
+                            <td>
+                                <div class="progress" style="height: 20px; width: 100px;">
+                                    <div class="progress-bar {% if projet.pourcentage_financement >= 100 %}bg-success{% endif %}" 
+                                         role="progressbar" 
+                                         style="width: {{ projet.pourcentage_financement }}%"
+                                         aria-valuenow="{{ projet.pourcentage_financement }}" 
+                                         aria-valuemin="0" 
+                                         aria-valuemax="100">
+                                        {{ projet.pourcentage_financement }}%
+                                    </div>
+                                </div>
+                                <small>{{ projet.montant_collecte|intcomma }} FCFA</small>
+                            </td>
+                            <td>
+                                <!-- Tiers display -->
+                                <div class="paliers-container">
+                                    {% for palier in projet.paliers.all %}
+                                    <div class="palier-item mb-2 p-2 border rounded">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <small>
+                                                <strong>{{ palier.titre }}</strong><br>
+                                                <span class="text-muted">{{ palier.montant|intcomma }} FCFA</span>
+                                            </small>
+                                            <div>
+                                                {% if palier.transfere %}
+                                                    <span class="badge bg-success" title="Transferred on {{ palier.date_transfert|date:'d/m/Y' }}">
+                                                        <i class="fas fa-check"></i> Paid
+                                                    </span>
+                                                {% elif palier.montant_minimum <= projet.montant_engage %}
+                                                    <!-- Check if proofs exist -->
+                                                    {% with palier.preuves.first as preuve %}
+                                                        {% if preuve %}
+                                                            {% if preuve.statut == 'approuve' %}
+                                                                <span class="badge bg-info">
+                                                                    <i class="fas fa-check-double"></i> Approved
+                                                                </span>
+                                                            {% elif preuve.statut == 'en_attente' %}
+                                                                <span class="badge bg-warning">
+                                                                    <i class="fas fa-clock"></i> Under Review
+                                                                </span>
+                                                            {% elif preuve.statut == 'rejete' %}
+                                                                <span class="badge bg-danger">
+                                                                    <i class="fas fa-times"></i> Rejected
+                                                                </span>
+                                                            {% elif preuve.statut == 'modification' %}
+                                                                <span class="badge bg-warning">
+                                                                    <i class="fas fa-edit"></i> Modifications
+                                                                </span>
+                                                            {% endif %}
+                                                        {% else %}
+                                                            <a href="{% url 'soumettre_preuves_palier' palier.id %}" 
+                                                               class="btn btn-warning btn-sm">
+                                                               <i class="fas fa-file-upload"></i> Proofs
+                                                            </a>
+                                                        {% endif %}
+                                                    {% endwith %}
+                                                {% else %}
+                                                    <span class="badge bg-secondary">
+                                                        Threshold: {{ palier.montant_minimum|intcomma }} FCFA
+                                                    </span>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                        
+                                        <!-- Tier progress bar -->
+                                        <div class="progress mt-1" style="height: 5px;">
+                                            {% if palier.montant_minimum <= projet.montant_engage %}
+                                                <div class="progress-bar bg-success" style="width: 100%"></div>
+                                            {% else %}
+                                                <div class="progress-bar bg-secondary" 
+                                                     style="width: {% widthratio projet.montant_engage palier.montant_minimum 100 %}%">
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    {% empty %}
+                                    <div class="text-center text-muted py-2">
+                                        <small>No tiers defined</small>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            </td>
+                            <td>
+                                <!-- NEW COLUMN: Tiers management -->
+                                <div class="btn-group-vertical btn-group-sm">
+                                    {% if projet.statut in 'brouillon en_attente actif' %}
+                                        <a href="{% url 'gerer_paliers' projet.id %}" 
+                                           class="btn btn-outline-primary mb-1"
+                                           title="Manage funding tiers">
+                                            <i class="fas fa-chart-line"></i> Manage
+                                        </a>
+                                        
+                                        {% if projet.paliers.count == 0 %}
+                                            <a href="{% url 'ajouter_palier' projet.id %}" 
+                                               class="btn btn-success btn-sm"
+                                               title="Add first tier">
+                                                <i class="fas fa-plus"></i> First Tier
+                                            </a>
+                                        {% else %}
+                                            <a href="{% url 'ajouter_palier' projet.id %}" 
+                                               class="btn btn-outline-success btn-sm"
+                                               title="Add new tier">
+                                                <i class="fas fa-plus"></i> Add
+                                            </a>
+                                        {% endif %}
+                                    {% else %}
+                                        <span class="badge bg-secondary">Not modifiable</span>
+                                    {% endif %}
+                                </div>
+                                
+                                <!-- Tiers summary -->
+                                {% if projet.paliers.count > 0 %}
+                                <div class="mt-2 small text-center">
+                                    <div class="text-success">
+                                        <i class="fas fa-check-circle"></i>
+                                        {{ projet.paliers.count }} tier(s)
+                                    </div>
+                                    <div class="text-muted">
+                                        Total: {{ projet.paliers_total|intcomma }} FCFA
+                                    </div>
+                                </div>
+                                {% endif %}
+                            </td>
+                            <td>{{ projet.nombre_donateurs }}</td>
+                            <td>{{ projet.date_creation|date:"d/m/Y" }}</td>
+                            <td>
+                                <div class="btn-group-vertical">
+                                    <a href="{% url 'detail_projet' projet.audit_uuid %}" class="btn btn-sm btn-outline-primary mb-1">
+                                        <i class="fas fa-eye"></i> View
+                                    </a>
+                                    <a href="{% url 'ajouter_images_projet' projet.audit_uuid %}" class="btn btn-sm btn-outline-primary mb-1">
+                                        <i class="fas fa-images"></i> Add Images
+                                    </a>
+                                    
+                                    <a href="{% url 'modifier_projet' projet.audit_uuid %}" class="btn btn-sm btn-outline-secondary mb-1">
+                                        <i class="fas fa-edit"></i> Edit
+                                    </a>
+                                    
+                                    <!-- Specific actions based on status -->
+                                    {% if projet.statut == 'brouillon' %}
+                                    <form method="post" action="{% url 'mes_projets' %}" class="mb-1">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="projet_id" value="{{ projet.id }}">
+                                        <input type="hidden" name="action" value="soumettre">
+                                        <button type="submit" class="btn btn-sm btn-success w-100">
+                                            <i class="fas fa-paper-plane"></i> Submit
+                                        </button>
+                                    </form>
+                                    {% elif projet.statut == 'en_attente' %}
+                                    <form method="post" action="{% url 'mes_projets' %}" class="mb-1">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="projet_id" value="{{ projet.id }}">
+                                        <input type="hidden" name="action" value="annuler">
+                                        <button type="submit" class="btn btn-sm btn-warning w-100">
+                                            <i class="fas fa-times"></i> Cancel
+                                        </button>
+                                    </form>
+                                    {% endif %}
+                                    
+                                    {% if projet.statut in 'brouillon rejete' %}
+                                    <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteModal{{ projet.id }}">
+                                        <i class="fas fa-trash"></i> Delete
+                                    </button>
+                                    {% endif %}
+                                </div>
+
+                                <!-- Delete Modal -->
+                                <div class="modal fade" id="deleteModal{{ projet.id }}" tabindex="-1">
+                                    <div class="modal-dialog">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <h5 class="modal-title">Confirm Deletion</h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <p>Are you sure you want to delete the project "{{ projet.titre }}" ?</p>
+                                                <p class="text-danger"><strong>This action is irreversible.</strong></p>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                <a href="{% url 'supprimer_projet' projet.audit_uuid %}" class="btn btn-danger">Delete</a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-folder-open fa-3x text-muted mb-3"></i>
+                <h4>No Projects Created</h4>
+                <p class="text-muted">Start by creating your first crowdfunding project</p>
+                <a href="{% url 'creer_projet' %}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Create a Project
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+.palier-item {
+    background-color: #f8f9fa;
+    transition: background-color 0.2s;
+}
+
+.palier-item:hover {
+    background-color: #e9ecef;
+}
+
+.paliers-container {
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+.progress {
+    border-radius: 3px;
+}
+
+.btn-group-vertical .btn {
+    margin-bottom: 2px;
+}
+
+/* Style for new column */
+.table td:nth-child(6) {
+    min-width: 150px;
+}
+</style>
+{% endblock %}

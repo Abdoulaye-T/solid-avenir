@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-4">
+    <h3 class="mb-4">Donations Received</h3>
+
+    {% if transactions %}
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Date</th>
+                    <th>Donor</th>
+                    <th>Amount (HBAR)</th>
+                    <th>Message</th>
+                    <th>Proof</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for t in transactions %}
+                <tr>
+                    <td>{{ t.date_transaction|date:"M d, Y H:i"}}</td>
+                    <td>{{ t.contributeur.username }}</td>
+                    <td><strong>{{ t.montant }}</strong></td>
+                    <td>{{ t.notes_verification|default:"—" }}</td>
+                    <td>
+                        {% if t.hedera_hashscan_url %}
+                        <a href="{{ t.hedera_hashscan_url }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                            View on HashScan
+                        </a>
+                        {% else %}
+                        —
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="alert alert-info">
+        No donations received yet.
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

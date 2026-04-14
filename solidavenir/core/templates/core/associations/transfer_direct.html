@@ -1,0 +1,314 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Direct Transfer - Crowdfunding Platform{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <!-- Header -->
+            <div class="text-center mb-5">
+                <h1 class="h2 mb-3">
+                    <i class="fas fa-exchange-alt text-primary me-2"></i>
+                    Direct Transfer
+                </h1>
+                <p class="text-muted">
+                    Transfer HBAR directly from your wallet to an organization
+                </p>
+            </div>
+
+            <!-- Main card -->
+            <div class="card shadow-lg border-0">
+                <div class="card-header bg-primary text-white py-3">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-hand-holding-heart me-2"></i>
+                        New Transfer
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    <!-- Transfer information -->
+                    <div class="alert alert-info border-0 mb-4">
+                        <div class="d-flex">
+                            <i class="fas fa-info-circle me-2 mt-1"></i>
+                            <div>
+                                <h6 class="alert-heading mb-2">How does it work?</h6>
+                                <p class="mb-0 small">
+                                    The transfer is made directly from your Hedera wallet to the organization's wallet.
+                                    The transaction is recorded on the Hedera blockchain and in our registry for transparency.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- User wallet information -->
+                    {% if request.user.has_active_wallet %}
+                    <div class="alert alert-success border-0 mb-4">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <i class="fas fa-wallet me-2"></i>
+                                <strong>Active wallet</strong>
+                                <small class="d-block text-muted">{{ request.user.hedera_account_id }}</small>
+                            </div>
+                            <a href="{% url 'mes_dons' %}" class="btn btn-outline-success btn-sm">
+                                View history
+                            </a>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-warning border-0 mb-4">
+                        <div class="d-flex">
+                            <i class="fas fa-exclamation-triangle me-2 mt-1"></i>
+                            <div>
+                                <h6 class="alert-heading mb-2">Wallet not configured</h6>
+                                <p class="mb-0">
+                                    You need to activate your Hedera wallet to make transfers.
+                                    <a href="{% url 'profil' %}" class="alert-link">Configure my wallet</a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show mb-4" role="alert">
+                                <div class="d-flex align-items-center">
+                                    {% if message.tags == 'success' %}
+                                        <i class="fas fa-check-circle me-2"></i>
+                                    {% elif message.tags == 'error' %}
+                                        <i class="fas fa-exclamation-circle me-2"></i>
+                                    {% else %}
+                                        <i class="fas fa-info-circle me-2"></i>
+                                    {% endif %}
+                                    <div>{{ message }}</div>
+                                </div>
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    <!-- Form -->
+                    {% if request.user.has_active_wallet %}
+                    <form method="post" id="transferForm" novalidate>
+                        {% csrf_token %}
+                        
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger">
+                                {% for error in form.non_field_errors %}
+                                    <i class="fas fa-exclamation-circle me-2"></i>{{ error }}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+
+                        <!-- Organization selection -->
+                        <div class="mb-4">
+                            <label for="{{ form.association.id_for_label }}" class="form-label fw-semibold">
+                                <i class="fas fa-hands-helping me-2 text-primary"></i>
+                                {{ form.association.label }}
+                            </label>
+                            {{ form.association }}
+                            {% if form.association.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.association.errors %}
+                                        <i class="fas fa-exclamation-circle me-1"></i>{{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            <div class="form-text">{{ form.association.help_text }}</div>
+                        </div>
+
+                        <!-- Transfer amount -->
+                        <div class="mb-4">
+                            <label for="{{ form.montant.id_for_label }}" class="form-label fw-semibold">
+                                <i class="fas fa-coins me-2 text-warning"></i>
+                                {{ form.montant.label }}
+                            </label>
+                            <div class="input-group">
+                                {{ form.montant }}
+                                <span class="input-group-text bg-warning text-dark fw-bold">HBAR</span>
+                            </div>
+                            {% if form.montant.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.montant.errors %}
+                                        <i class="fas fa-exclamation-circle me-1"></i>{{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            <div class="form-text">{{ form.montant.help_text }}</div>
+                        </div>
+
+                        <!-- Optional message -->
+                        <div class="mb-4">
+                            <label for="{{ form.message.id_for_label }}" class="form-label fw-semibold">
+                                <i class="fas fa-comment me-2 text-info"></i>
+                                {{ form.message.label }}
+                            </label>
+                            {{ form.message }}
+                            {% if form.message.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.message.errors %}
+                                        <i class="fas fa-exclamation-circle me-1"></i>{{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            <div class="form-text">
+                                This message will be visible to the organization and recorded in the transaction.
+                            </div>
+                        </div>
+
+                        <!-- Actions -->
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                            <a href="{% url 'mes_dons' %}" class="btn btn-outline-secondary me-md-2">
+                                <i class="fas fa-arrow-left me-2"></i>
+                                Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary btn-lg px-4" id="submitBtn">
+                                <i class="fas fa-paper-plane me-2"></i>
+                                Process Transfer
+                            </button>
+                        </div>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Additional information -->
+            <div class="row mt-4">
+                <div class="col-md-6">
+                    <div class="card border-0 bg-light">
+                        <div class="card-body">
+                            <h6 class="card-title">
+                                <i class="fas fa-shield-alt me-2 text-success"></i>
+                                Guaranteed security
+                            </h6>
+                            <p class="card-text small text-muted mb-0">
+                                All transactions are encrypted and recorded on the Hedera blockchain for complete transparency.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card border-0 bg-light">
+                        <div class="card-body">
+                            <h6 class="card-title">
+                                <i class="fas fa-bolt me-2 text-warning"></i>
+                                Instant transfer
+                            </h6>
+                            <p class="card-text small text-muted mb-0">
+                                HBAR transfers are nearly instantaneous with minimal transaction fees.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('transferForm');
+    const submitBtn = document.getElementById('submitBtn');
+    
+    if (form) {
+        form.addEventListener('submit', function(e) {
+            // Basic client-side validation
+            const montant = document.getElementById('{{ form.montant.id_for_label }}').value;
+            const association = document.getElementById('{{ form.association.id_for_label }}').value;
+            
+            if (!association) {
+                e.preventDefault();
+                alert('Please select an organization.');
+                return;
+            }
+            
+            if (!montant || montant < 1) {
+                e.preventDefault();
+                alert('Please enter a valid amount (minimum 1 HBAR).');
+                return;
+            }
+            
+            // Disable button and show loading
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Transfer in progress...';
+            }
+        });
+    }
+    
+    // UX improvement for organization selection
+    const associationSelect = document.getElementById('{{ form.association.id_for_label }}');
+    if (associationSelect) {
+        associationSelect.classList.add('form-select', 'form-select-lg');
+    }
+    
+    // UX improvement for amount field
+    const montantInput = document.getElementById('{{ form.montant.id_for_label }}');
+    if (montantInput) {
+        montantInput.classList.add('form-control', 'form-control-lg');
+    }
+    
+    // UX improvement for message field
+    const messageTextarea = document.getElementById('{{ form.message.id_for_label }}');
+    if (messageTextarea) {
+        messageTextarea.classList.add('form-control');
+    }
+});
+</script>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.card {
+    border-radius: 15px;
+    transition: transform 0.2s ease-in-out;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+}
+
+.card-header {
+    border-radius: 15px 15px 0 0 !important;
+    border: none;
+}
+
+.form-control, .form-select {
+    border-radius: 10px;
+    border: 2px solid #e9ecef;
+    transition: all 0.3s ease;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: #0d6efd;
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.1);
+}
+
+.btn {
+    border-radius: 10px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.alert {
+    border-radius: 10px;
+    border: none;
+}
+
+.input-group-text {
+    border-radius: 0 10px 10px 0;
+    border: 2px solid #e9ecef;
+    border-left: none;
+}
+
+/* Style for organization select */
+.form-select {
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23343a40' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    background-size: 16px 12px;
+}
+</style>
+{% endblock %}

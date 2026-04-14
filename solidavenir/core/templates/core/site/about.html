@@ -1,0 +1,257 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}About Us - Solid'Avenir | Transparent Crowdfunding Platform{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <!-- Hero Section -->
+    <div class="row mb-5">
+        <div class="col-lg-10 mx-auto text-center">
+            <h1 class="display-4 fw-bold mb-4 section-title">Transforming Crowdfunding Through Transparency</h1>
+            <p class="lead">Solid'Avenir is building Africa's most trusted crowdfunding platform by leveraging blockchain technology to ensure every donation creates measurable impact.</p>
+        </div>
+    </div>
+
+    <!-- Our Story -->
+    <div class="row align-items-center mb-5">
+        <div class="col-lg-6">
+            <h2 class="section-title mb-4">Our Origin Story</h2>
+            <p class="mb-4">Solid'Avenir was born from recognizing a fundamental paradox: while West Africa has one of the world's strongest traditions of community solidarity, trust barriers often prevent this natural generosity from reaching its full potential.</p>
+            <p class="mb-4">We observed countless viable projects struggling to secure funding despite abundant willingness to support local initiatives. The disconnect wasn't about lack of resources, but about lack of trust and transparency in how contributions were managed.</p>
+            <p>By integrating Hedera Hashgraph's enterprise-grade distributed ledger technology, we've created a platform where every transaction is immutable, transparent, and verifiable—rebuilding the trust necessary to unlock West Africa's collective potential.</p>
+        </div>
+        <div class="col-lg-6">
+            <img src="{% static 'images/about/solidavenir_hero.webp' %}" 
+                 alt="Solid'Avenir team collaboration"
+                 class="img-fluid rounded shadow-lg"
+                 loading="lazy"
+                 width="600"
+                 height="400">
+        </div>
+    </div>
+
+    <!-- Mission & Vision -->
+    <div class="row mb-5">
+        <div class="col-lg-12 text-center mb-5">
+            <h2 class="section-title">Our Core Purpose</h2>
+        </div>
+        <div class="col-lg-8 mx-auto">
+            <div class="row">
+                <div class="col-md-6 mb-4">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-body text-center p-4">
+                            <i class="bi bi-bullseye feature-icon"></i>
+                            <h3 class="h4 mb-3">Our Mission</h3>
+                            <p>To democratize access to funding while ensuring radical transparency through blockchain verification, making every contribution traceable from donor to beneficiary.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 mb-4">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-body text-center p-4">
+                            <i class="bi bi-eye feature-icon"></i>
+                            <h3 class="h4 mb-3">Our Vision</h3>
+                            <p>To become Africa's leading platform for trusted community funding, where technology enables solidarity to drive sustainable economic and social development.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- What Sets Us Apart -->
+    <div class="row mb-5 bg-light p-5 rounded">
+        <div class="col-lg-12 text-center mb-4">
+            <h2 class="section-title">Why Solid'Avenir Stands Out</h2>
+        </div>
+        <div class="col-lg-10 mx-auto">
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <div class="text-center">
+                        <i class="bi bi-shield-check display-4 text-primary mb-3"></i>
+                        <h4>Blockchain Verification</h4>
+                        <p>Every transaction is permanently recorded on Hedera's public ledger, providing unprecedented transparency.</p>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="text-center">
+                        <i class="bi bi-phone display-4 text-primary mb-3"></i>
+                        <h4>Local Payment Integration</h4>
+                        <p>Seamless Mobile Money and local payment options tailored for African markets.</p>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="text-center">
+                        <i class="bi bi-graph-up-arrow display-4 text-primary mb-3"></i>
+                        <h4>Impact Measurement</h4>
+                        <p>Real-time tracking and reporting on how every contribution creates change.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Our Approach -->
+    <div class="row mb-5">
+        <div class="col-lg-12 text-center mb-5">
+            <h2 class="section-title">Our Dual Approach</h2>
+        </div>
+        <div class="col-lg-10 mx-auto">
+            <div class="row">
+                <div class="col-md-6 mb-4">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-header bg-primary text-white text-center py-3">
+                            <h3 class="h5 mb-0"><i class="bi bi-briefcase me-2"></i>Entrepreneurial Projects</h3>
+                        </div>
+                        <div class="card-body">
+                            <p class="fw-semibold">Supporting sustainable business initiatives:</p>
+                            <ul class="list-unstyled">
+                                <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Rigorous project vetting and validation</li>
+                                <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Transparent fund allocation tracking</li>
+                                <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Weekly progress monitoring</li>
+                                <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Women entrepreneurship focus</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 mb-4">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-header bg-primary text-white text-center py-3">
+                            <h3 class="h5 mb-0"><i class="bi bi-heart me-2"></i>Social Impact Initiatives</h3>
+                        </div>
+                        <div class="card-body">
+                            <p class="fw-semibold">Driving meaningful community change:</p>
+                            <ul class="list-unstyled">
+                                <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Verified humanitarian projects</li>
+                                <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Complete fund traceability</li>
+                                <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Impact reporting with evidence</li>
+                                <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i>Vulnerable community focus</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Technology Advantage -->
+    <div class="row mb-5">
+        <div class="col-lg-12 text-center mb-5">
+            <h2 class="section-title">Enterprise-Grade Technology</h2>
+            <p class="lead">Built on Hedera Hashgraph for security, speed, and sustainability</p>
+        </div>
+        <div class="col-lg-8 mx-auto">
+            <div class="row text-center">
+                <div class="col-md-3 mb-4">
+                    <div class="bg-light rounded p-4 h-100">
+                        <i class="bi bi-lock display-6 text-primary mb-3"></i>
+                        <h5>Secure</h5>
+                        <p class="small">Bank-grade security protecting every transaction</p>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <div class="bg-light rounded p-4 h-100">
+                        <i class="bi bi-lightning display-6 text-primary mb-3"></i>
+                        <h5>Fast</h5>
+                        <p class="small">Near-instant transaction confirmation</p>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <div class="bg-light rounded p-4 h-100">
+                        <i class="bi bi-coin display-6 text-primary mb-3"></i>
+                        <h5>Low-Cost</h5>
+                        <p class="small">Minimal transaction fees</p>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <div class="bg-light rounded p-4 h-100">
+                        <i class="bi bi-tree display-6 text-primary mb-3"></i>
+                        <h5>Green</h5>
+                        <p class="small">Energy-efficient consensus mechanism</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Team Values -->
+    <div class="row mb-5">
+        <div class="col-lg-12 text-center mb-5">
+            <h2 class="section-title">Our Values</h2>
+        </div>
+        <div class="col-lg-8 mx-auto">
+            <div class="row text-center">
+                <div class="col-md-4 mb-4">
+                    <i class="bi bi-eye display-4 text-primary mb-3"></i>
+                    <h4>Transparency</h4>
+                    <p>Radical openness in all operations and transactions</p>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <i class="bi bi-people display-4 text-primary mb-3"></i>
+                    <h4>Inclusion</h4>
+                    <p>Ensuring equal access and opportunity for all</p>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <i class="bi bi-shield display-4 text-primary mb-3"></i>
+                    <h4>Accountability</h4>
+                    <p>Taking responsibility for delivering promised impact</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Call to Action -->
+    <div class="row">
+        <div class="col-lg-8 mx-auto text-center">
+            <div class="bg-light rounded p-5">
+                <h2 class="mb-4">Join the Transparency Revolution</h2>
+                <p class="lead mb-4">Be part of a movement that's redefining how crowdfunding works in emerging markets.</p>
+                <div class="d-flex justify-content-center gap-3 flex-wrap">
+                    <a href="{% url 'liste_projets' %}" class="btn btn-primary btn-lg">Explore Projects</a>
+                    <a href="{% url 'inscription' %}" class="btn btn-outline-primary btn-lg">Start Funding</a>
+                    <a href="{% url 'creer_projet' %}" class="btn btn-outline-primary btn-lg">Launch Project</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .feature-icon {
+        font-size: 2.5rem;
+        color: var(--primary-blue);
+        margin-bottom: 1rem;
+    }
+    
+    .section-title {
+        color: var(--primary-blue);
+        font-weight: 700;
+        margin-bottom: 2rem;
+        position: relative;
+    }
+    
+    .section-title::after {
+        content: '';
+        position: absolute;
+        bottom: -10px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 60px;
+        height: 4px;
+        background-color: var(--primary-orange);
+        border-radius: 2px;
+    }
+    
+    .card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    
+    .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.1) !important;
+    }
+</style>
+{% endblock %}
